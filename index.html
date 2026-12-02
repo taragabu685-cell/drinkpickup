@@ -252,7 +252,7 @@ function submitItem(){const n=fN.value.trim();if(!n)return;const jan=normJ(fJan.
  const o={n,mk:fMk.value.trim(),jan,cj,a:fA.value,sh:fSh.value.trim(),pk:Number(fPk.value)||0,sr:fSr.value.trim()};
  if(editId){const it=items.find(x=>x.id===editId);Object.assign(it,o);if(it.g)items.filter(x=>x.g===it.g&&x!==it).forEach(x=>{x.n=o.n;x.mk=o.mk;x.jan=o.jan;x.cj=o.cj;x.pk=o.pk;x.sr=o.sr})}
  else{const ni={id:Date.now(),...o,s:pickReg?"need":"",cs:pickReg?1:0,m:"",g:""};if(dupFrom){const sc=items.find(x=>x.id===dupFrom);if(sc){sc.g=sc.g||"g"+Date.now();ni.g=sc.g}}items.push(ni)}
- closeForm();pruneJ();save();render()}
+ relink();closeForm();pruneJ();save();render()}
 function addArea(){const n=(prompt("追加する売り場の名前")||"").trim();if(n&&!areas.includes(n)){areas.push(n);save();render()}}
 function fillRn(){const ko=raO.value,ks=shO.value,vs=[...new Set(items.map(i=>i.sh).filter(Boolean))].sort((a,b)=>shK(a).localeCompare(shK(b)));
  raO.innerHTML=`<option value="">変える売り場を選ぶ</option>`+areas.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join("");raO.value=areas.includes(ko)?ko:"";
@@ -288,7 +288,7 @@ function render(){
   {const ks=Object.keys(G).sort();ks.forEach(k=>G[k].a.sort((a,b)=>shK(a.sh).localeCompare(shK(b.sh))||a.n.localeCompare(b.n,"ja")));sxOrd=ks.flatMap(k=>G[k].a)}
   if(o1>=0){listEl.innerHTML="";oneR();return}
   listEl.innerHTML=Object.keys(G).sort().map(k=>{const g=G[k];g.a.sort((a,b)=>shK(a.sh).localeCompare(shK(b.sh))||a.n.localeCompare(b.n,"ja"));return `<div class="gh ca" style="--h:${HUE[g.hu%HUE.length]}"><span>${esc(g.n)}</span><span>${g.a.length}件</span></div>`+g.a.map(sxRow).join("")}).join("")||`<div class="empty">${cfg.only===false?"該当する商品がありません":"指数投稿の対象がありません。売場巡回タブで商品の「指数」ボタンを押すと、ここに出ます"}</div>`;return}
- if(view===8){const L=items.filter(i=>(cat==="すべて"||(i.a||"未設定")===cat)&&(!q||(i.n+i.mk+i.jan+i.cj+i.sr).toLowerCase().includes(q))&&i.ov&&!i.ar&&(!ovE||i.wsv==null||i.ss==null));rdChk();L.sort((a,b)=>(rdLive(a)?1:0)-(rdLive(b)?1:0)||(ovX(b)==null?-1e9:ovX(b))-(ovX(a)==null?-1e9:ovX(a))||a.n.localeCompare(b.n,"ja"));
+ if(view===8){const L=items.filter(i=>(cat==="すべて"||(i.a||"未設定")===cat)&&(!q||(i.n+i.mk+i.jan+i.cj+i.sr).toLowerCase().includes(q))&&i.ov&&!i.ar&&(!ovE||i.wsv==null||i.ss==null));const og={};L.splice(0,L.length,...L.filter(i=>{if(i.g){if(og[i.g])return false;og[i.g]=1}return true}));rdChk();L.sort((a,b)=>(rdLive(a)?1:0)-(rdLive(b)?1:0)||(ovX(b)==null?-1e9:ovX(b))-(ovX(a)==null?-1e9:ovX(a))||a.n.localeCompare(b.n,"ja"));
   if(ovFz){const ps={};ovFz.forEach((id,k)=>{ps[id]=k});L.sort((a,b)=>(ps[a.id]??1e9)-(ps[b.id]??1e9))}ovFz=L.map(i=>i.id);
   sp.textContent="";const nOv=items.filter(i=>i.ov).length;
   listEl.innerHTML=`<div class="item"><div class="sxg"><label>目安率(週販の)<input class="sin" type="number" inputmode="numeric" value="${cfg.ovr||50}" onchange="setOvr(this.value)">%</label><button class="sec" style="border:1px solid var(--bd);border-radius:50%;width:30px;height:30px;padding:0;text-decoration:none" onclick="togOvHelp()">？</button><button class="sec" onclick="ovFz=null;render()">↕ 並べ替え</button></div>${ovHelp?`<div class="loc" style="line-height:1.7;margin-top:6px;color:var(--tx)"><b>数字の見方</b><br>・並び順は、入力しても動きません(作業中に見失わないため)。「↕ 並べ替え」を押すか、タブを開き直すと、過多の多い順に並び直します<br>・発注済 = 確定した発注数を、納品日を指定して加算(同じ日は足し算)。本数で入力。納品日の19時にシステム在庫へ合算されます<br>・見込み在庫 = 裏在庫 + 発注済(表在庫・入数が未入力ならシステム在庫 + 発注済)<br>・1日平均 = 週販 ÷ 7<br>・目安 = 週販 × 目安率(上の%)<br>・過多 = (システム在庫 + 発注済) − 目安(多い順に並びます)<br>・在庫○日分 = システム在庫 ÷ 1日平均<br>・表 = 表在庫(ケース) × 入数<br>・裏 = システム在庫 − 表(0以下は0)<br>・裏の○日分 = 裏 ÷ 1日平均<br>・「過多」をONにすると、1ヶ月以内に指数投稿がない商品は指数もONになります<br>・自動発注分を後から減らす商品の管理用です</div>`:""}${ovMsg?`<div class="loc" style="color:#c0392b">${esc(ovMsg)}</div>`:""}</div>`+(L.map(ovRow).join("")||`<div class="empty">該当する商品がありません</div>`);return}
@@ -419,7 +419,7 @@ function impGo(){if(!impR.length)return;let ne=0,up=0;
   const ex=findEx(o);
   if(ex){Object.keys(o).forEach(k=>{if(k==="jan"&&ex.jan&&jk(ex.jan)===jk(o.jan))return;if(o[k]!==""&&(o[k]!==0||k==="wsv"||k==="pxn"))ex[k]=o[k]});up++}
   else{const sib=o.jan&&items.find(i=>i.jan&&jk(i.jan)===jk(o.jan)),ni=norm({id:Date.now()+ne+up,...o},0);if(sib){sib.g=sib.g||"g"+Date.now()+ne;ni.g=sib.g}items.push(ni);ne++}});
- pruneJ();save();render();imr.textContent=`取り込みました(新規 ${ne}件、更新 ${up}件)`;im.value="";impR=[];imgo.style.display="none"}
+ relink();pruneJ();save();render();imr.textContent=`取り込みました(新規 ${ne}件、更新 ${up}件)`;im.value="";impR=[];imgo.style.display="none"}
 const ckd=c=>{let s=0;const d=c.slice(0,-1);for(let i=0;i<d.length;i++)s+=(+d[d.length-1-i])*(i%2===0?3:1);return (10-s%10)%10===+c.slice(-1)};
 function normJ(raw){let c=hw(String(raw)).replace(/\D/g,"");if(!c)return "";if(c.length<13&&!(c.length===8&&ckd(c)))c=c.padStart(13,"0");return c}
 items.forEach(i=>{if(i.jan)i.jan=normJ(i.jan)});
@@ -575,12 +575,14 @@ function rdLive(i){if(!i.rdc)return false;const t=new Date(i.rdc+"T00:00:00"),n=
 function rdChk(){let ch=false;items.forEach(i=>{if(i.rdc&&!rdLive(i)){i.rdc="";ch=true}});if(ch)save()}
 const BCI=`<svg width="34" height="16" viewBox="0 0 34 16" fill="currentColor" aria-label="バーコード" style="vertical-align:middle"><rect x="0" width="2.5" height="16"/><rect x="5" width="2.5" height="16"/><rect x="10" width="1.2" height="16"/><rect x="14" width="2.5" height="16"/><rect x="19" width="4.5" height="16"/><rect x="26" width="2.5" height="16"/><rect x="31" width="1.2" height="16"/></svg>`;
 let odLast="",od0={},ovFz=null;
-const SHF=["pk","fc","wsv","wd","pxn","ss","ssd","ssm"];
+const SHF=["pk","fc","wsv","wd","pxn","ss","ssd","ssm","ov","rdc","fl","ct","ar"];
 function shr(i){if(!i.g)return;items.forEach(x=>{if(x===i||x.g!==i.g)return;SHF.forEach(k=>{x[k]=i[k]});x.od=(i.od||[]).map(e=>({...e}))})}
+function autoG(){const by={};items.forEach(i=>{if(i.jan){const k=jk(i.jan);(by[k]=by[k]||[]).push(i)}});Object.values(by).forEach(m=>{if(m.length<2)return;const g=(m.find(x=>x.g)||{}).g||"g"+Date.now()+m[0].id;m.forEach(x=>{if(x.g!==g){const old=x.g;x.g=g;if(old)items.forEach(y=>{if(y.g===old)y.g=g})}})})}
+function relink(){autoG();shrAll()}
 function shrAll(){const gs={};items.forEach(i=>{if(i.g)(gs[i.g]=gs[i.g]||[]).push(i)});Object.values(gs).forEach(m=>{if(m.length<2)return;
  const by=(f,k)=>m.filter(f).sort((a,b)=>String(b[k]||"").localeCompare(String(a[k]||"")))[0];
  const w=by(x=>x.wsv!=null,"wd"),s=by(x=>x.ss!=null,"ssd"),p=m.find(x=>x.pxn!=null),k=m.find(x=>x.pk>0),f=m.find(x=>x.fc!=null),o=m.find(x=>x.od&&x.od.length);
- m.forEach(x=>{if(w){x.wsv=w.wsv;x.wd=w.wd}if(s){x.ss=s.ss;x.ssd=s.ssd;x.ssm=s.ssm}if(p)x.pxn=p.pxn;if(k)x.pk=k.pk;if(f)x.fc=f.fc;x.od=o?o.od.map(e=>({...e})):[]})})}
+ m.forEach(x=>{if(w){x.wsv=w.wsv;x.wd=w.wd}if(s){x.ss=s.ss;x.ssd=s.ssd;x.ssm=s.ssm}if(p)x.pxn=p.pxn;if(k)x.pk=k.pk;if(f)x.fc=f.fc;x.od=o?o.od.map(e=>({...e})):[];x.ov=m.some(y=>y.ov);x.fl=m.some(y=>y.fl);x.ct=m.some(y=>y.ct);x.ar=m.some(y=>y.ar);const r=m.map(y=>y.rdc).filter(Boolean).sort().pop();x.rdc=r||""})})}
 function togOd0(id){od0[id]=!od0[id];render()}
 function jst(){const d=new Date(Date.now()+9*36e5),p=v=>String(v).padStart(2,"0");return{d:d.getUTCFullYear()+"-"+p(d.getUTCMonth()+1)+"-"+p(d.getUTCDate()),h:d.getUTCHours()}}
 function odTxt(i){const od=i.od||[];if(!od.length)return "発注済みの入力はありません(日付を指定して加算。納品日の19時にシステム在庫へ合算されます)";return "<b>発注済 合計 "+odS(i)+"本</b>"+od.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(e=>`<div style="display:flex;align-items:center;gap:6px;padding:2px 0"><span style="flex:1">${wdL(e.d)} 納品 +${e.q}本${i.pk>0&&e.q>=i.pk?"("+(e.q/i.pk).toFixed(1).replace(/\.0$/,"")+"ケース)":""}</span><button class="sec" style="padding:0 8px;min-height:0;height:24px" onclick="odDel(${i.id},'${e.d}')">✕</button></div>`).join("")}
@@ -594,7 +596,7 @@ function dbH(i){if(!(i.wsv>0)||i.ss==null)return "";const av=i.wsv/7,bk=i.fc!=nu
 function dbUp(i){const e=document.getElementById("db"+i.id);if(e)e.innerHTML=dbH(i)}
 function odUndo(id){const i=items.find(x=>x.id===id);if(!i.od||!i.od.length)return;const m=i.od.map(e=>e.d).sort().pop(),e=i.od.find(x=>x.d===m);i.od=i.od.filter(x=>x!==e);save();render()}
 function odClear(id){const i=items.find(x=>x.id===id);i.od=[];save();render()}
-function togRd(id){ovFz=null;const i=items.find(x=>x.id===id);i.rdc=i.rdc?"":today();save();render()}
+function togRd(id){ovFz=null;const i=items.find(x=>x.id===id);i.rdc=i.rdc?"":today();shr(i);save();render()}
 function togOvHelp(){ovHelp=!ovHelp;render()}
 function ovT(i){return i.wsv==null?null:Math.round(i.wsv*(cfg.ovr||50)/100)}
 function odS(i){return (i.od||[]).reduce((a,e)=>a+e.q,0)}
@@ -606,7 +608,7 @@ function setFc(id,v){const i=items.find(x=>x.id===id);i.fc=v===""||isNaN(+v)?nul
 function setSS(id,v){const i=items.find(x=>x.id===id);i.ss=v===""||isNaN(+v)?null:Math.max(0,Math.round(+v));i.ssd=i.ss==null?"":nowS();i.ssm="";shr(i);save();const e=document.getElementById("ot"+id);if(e)e.innerHTML=ovTxt(i);fxUp(i);const d=document.getElementById("sd"+id);if(d)d.textContent=i.ssd?dtL(i.ssd)+"入力":""}
 function setOvr(v){const n=Math.round(+v);if(!(n>0&&n<=500))return;cfg.ovr=n;ovFz=null;save();render()}
 function togOvF(){cfg.ovo=!cfg.ovo;save();render()}
-function togOv(id){const i=items.find(x=>x.id===id);i.ov=!i.ov;ovMsg="";if(i.ov){if(recentPost(i))ovMsg=i.n+":1ヶ月以内(" +wdL(lpRaw(i))+")に指数投稿済みのため、指数ボタンはそのままです";else{items.forEach(x=>{if(x===i||(i.g&&x.g===i.g))x.px=true});ovMsg=i.n+":1ヶ月以内の指数投稿がないため、指数ボタンをONにしました"}}save();render()}
+function togOv(id){const i=items.find(x=>x.id===id);i.ov=!i.ov;ovMsg="";if(i.ov){if(recentPost(i))ovMsg=i.n+":1ヶ月以内(" +wdL(lpRaw(i))+")に指数投稿済みのため、指数ボタンはそのままです";else{items.forEach(x=>{if(x===i||(i.g&&x.g===i.g))x.px=true});ovMsg=i.n+":1ヶ月以内の指数投稿がないため、指数ボタンをONにしました"}}shr(i);save();render()}
 function ixPart(i){const w=i.wsv,p=i.pxn;return `<span class="loc">参考${cfg.rate}%</span>${lpD(i)?`<span class="loc">投稿完了 ${lpD(i)}</span>`:""}<button class="rb" id="rf${i.id}" onclick="useRef(${i.id})">${w==null?"－":idxOf(w)}</button><label>投稿<input class="sin" type="number" inputmode="numeric" value="${p==null?"":p}" oninput="setP(${i.id},this.value)"></label><span class="spc" id="pc${i.id}">${pcH(i)}</span>`}
 function ovBody(i,ix){return `<div class="sxg"><label>週販<input class="sin" type="number" inputmode="numeric" value="${i.wsv==null?"":i.wsv}" oninput="setW(${i.id},this.value);document.getElementById('ot${i.id}').innerHTML=ovTxt(items.find(z=>z.id===${i.id}))"></label><span class="loc" id="wd${i.id}">${i.wd?wdL(i.wd)+"入力":""}</span>${ix?ixPart(i):""}<label>システム在庫<input class="sin" type="number" inputmode="numeric" value="${i.ss==null?"":i.ss}" oninput="setSS(${i.id},this.value)"></label><span class="loc" id="sd${i.id}">${i.ssd?dtL(i.ssd)+"入力":""}${i.ssm?" ・ "+esc(i.ssm):""}</span></div><div class="sxg"><label class="pkl">入数<input class="sin" type="number" inputmode="numeric" value="${i.pk||""}" onchange="setPk(${i.id},this.value)">本/ケース</label><label>表在庫<input class="sin" type="number" inputmode="decimal" value="${i.fc==null?"":i.fc}" oninput="setFc(${i.id},this.value)">ケース</label></div><div class="loc" id="fx${i.id}">${fcTxt(i)}</div><div id="db${i.id}">${dbH(i)}</div><div class="sxg"><label>納品日<input class="sin" style="width:auto" id="odd${i.id}" type="date" value="${odLast||jst().d}" min="${jst().d}" onchange="odLast=this.value"></label><label>発注<input class="sin" id="odin${i.id}" type="number" inputmode="numeric" placeholder="0" onkeydown="if(event.key==='Enter'){event.preventDefault();odAdd(${i.id})}">本</label><button class="sec" onclick="odAdd(${i.id})">＋加算</button></div><div class="loc">${odTxt(i)}</div><div class="loc" id="ot${i.id}">${ovTxt(i)}</div>`}
 function ovRow(i){const x=ovX(i),open=cfg.bc||bo6[i.id];return `<div class="item ${i.ov?"need":""}"><div class="row"><div class="nm" style="flex:1">${esc(i.n)}</div><button class="sec" onclick="tb6(${i.id})">${BCI}</button></div><div class="loc">${esc(i.mk||"メーカー未設定")} ・ ${esc(i.a||"未設定")}${i.sh?" "+shL(i.sh):""}${i.pk?" ・ 入数"+i.pk:""}</div>${ovBody(i)}<div class="loc">${lpD(i)?"投稿完了 "+lpD(i):"投稿履歴なし"}</div><div class="st sm" style="grid-template-columns:1fr 1fr"><button class="${rdLive(i)?"done on":""}" onclick="togRd(${i.id})">減済み${rdLive(i)?" "+wdL(i.rdc):""}</button><button class="ovb ${i.ov?"on":""}" onclick="togOv(${i.id})">⚠️</button><button class="${pxAny(i)?"done on":""}" onclick="togPx(${i.id})">⚙️</button></div>${open?(i.jan?bcA(i):`<div class="loc">JAN未登録</div>`):""}</div>`}
@@ -646,12 +648,12 @@ function bulkUI(){const on=view===0&&bulk;bkT.style.display=view===0&&bulk?"":"n
 function togBulk(){bulk=!bulk;bAr=true;bs={};render()}
 function clearQ(){q="";qin.value="";render();try{qin.focus()}catch(e){}}
 function sfAny(){return sf.need||sf.ov||sf.stk||sf.fl}
-function arIt(id){const i=items.find(x=>x.id===id);if(!i||!confirm("「"+i.n+"」を格納しますか?\n(売場巡回・ピックなどの一覧から消えます。ツールタブの「格納したカット商品」からいつでも復活できます)"))return;i.ar=true;i.s="";i.cs=0;i.pd=false;delete xo[id];save();render()}
-function arBack(id){const i=items.find(x=>x.id===id);if(!i)return;i.ar=false;i.ct=false;save();render()}
-function arChk(code){const a=items.filter(i=>i.ar&&hasJ(i,code));if(a.length&&confirm("「"+a[0].n+"」は格納中のカット商品です。復活させますか?")){a.forEach(i=>{i.ar=false;i.ct=false});save();return true}return false}
-function arRender(){const L=items.filter(i=>i.ar).sort((a,b)=>a.n.localeCompare(b.n,"ja"));arBox.innerHTML=`<b style="font-size:14px">格納したカット商品(${L.length}件)</b><div style="font-size:12px;color:var(--sub);margin:4px 0">商品カードを開いて「カット」→「格納」で、ここに移ります。復活するとカットが外れて元の売場に戻ります。復活した商品のJANをスキャンしても聞かれます。</div>`+(L.length?L.map(i=>`<div class="row" style="align-items:center;margin:4px 0"><div style="flex:1;font-size:14px">${esc(i.n)}<div class="loc">${esc(i.mk||"メーカー未設定")} ・ ${esc(i.a||"未設定")}${i.jan?" ・ "+esc(i.jan):""}</div></div><button class="sec" onclick="arBack(${i.id})">復活</button></div>`).join(""):`<div class="loc">格納中の商品はありません</div>`)}
-function togCt(id){const i=items.find(x=>x.id===id);i.ct=!i.ct;save();render()}
-function togFl(id){const i=items.find(x=>x.id===id);i.fl=!i.fl;save();render()}
+function arIt(id){const i=items.find(x=>x.id===id);if(!i||!confirm("「"+i.n+"」を格納しますか?\n(売場巡回・ピックなどの一覧から消えます。ツールタブの「格納したカット商品」からいつでも復活できます)"))return;items.forEach(x=>{if(x===i||(i.g&&x.g===i.g)){x.ar=true;x.s="";x.cs=0;x.pd=false;delete xo[x.id]}});save();render()}
+function arBack(id){const i=items.find(x=>x.id===id);if(!i)return;items.forEach(x=>{if(x===i||(i.g&&x.g===i.g)){x.ar=false;x.ct=false}});save();render()}
+function arChk(code){const a=items.filter(i=>i.ar&&hasJ(i,code));if(a.length&&confirm("「"+a[0].n+"」は格納中のカット商品です。復活させますか?")){a.forEach(i=>{items.forEach(x=>{if(x===i||(i.g&&x.g===i.g)){x.ar=false;x.ct=false}})});save();return true}return false}
+function arRender(){const sg={},L=items.filter(i=>i.ar).filter(i=>{if(i.g){if(sg[i.g])return false;sg[i.g]=1}return true}).sort((a,b)=>a.n.localeCompare(b.n,"ja"));arBox.innerHTML=`<b style="font-size:14px">格納したカット商品(${L.length}件)</b><div style="font-size:12px;color:var(--sub);margin:4px 0">商品カードを開いて「カット」→「格納」で、ここに移ります。復活するとカットが外れて元の売場に戻ります。復活した商品のJANをスキャンしても聞かれます。</div>`+(L.length?L.map(i=>`<div class="row" style="align-items:center;margin:4px 0"><div style="flex:1;font-size:14px">${esc(i.n)}<div class="loc">${esc(i.mk||"メーカー未設定")} ・ ${esc(i.a||"未設定")}${i.jan?" ・ "+esc(i.jan):""}</div></div><button class="sec" onclick="arBack(${i.id})">復活</button></div>`).join(""):`<div class="loc">格納中の商品はありません</div>`)}
+function togCt(id){const i=items.find(x=>x.id===id);i.ct=!i.ct;shr(i);save();render()}
+function togFl(id){const i=items.find(x=>x.id===id);i.fl=!i.fl;shr(i);save();render()}
 function togSf(k){sf[k]=!sf[k];render()}
 function sfOk(i){return !sfAny()||(sf.need&&i.s==="need")||(sf.ov&&i.ov)||(sf.stk&&hasT(i.id,0))||(sf.fl&&i.fl)}
 function togPxE(){pxE=!pxE;render()}
@@ -706,7 +708,7 @@ function restoreBackup(){let d;try{d=JSON.parse(bk.value.trim())}catch(e){alert(
  if(!d||d.app!=="hojuu"||!Array.isArray(d.items)){alert("このアプリのバックアップではありません。");return}
  if(!confirm(d.items.length+"件の商品で現在のデータを置き換えます。よろしいですか?"))return;
  items=d.items.map(norm);if(Array.isArray(d.areas))areas=d.areas;memos=Array.isArray(d.memos)?d.memos:[];tasks=Array.isArray(d.tasks)?d.tasks:[];jstock=Array.isArray(d.jstock)?d.jstock.map(String):[];cat="すべて";save();render();bk.value="";alert("復元しました。")}
-shrAll();odSweep();rdChk();render();wlOn();
+relink();odSweep();rdChk();render();wlOn();
 setInterval(()=>{if(odSweep())render()},60000);
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 </script>
