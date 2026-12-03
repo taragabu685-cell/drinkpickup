@@ -235,8 +235,8 @@ function srH(s){let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return (h%
 let sbk={},sbn=0,sbp="";
 function srS(i){return i.sr&&sbk[i.id]!==undefined?`box-shadow:inset 6px 0 0 var(--sb${sbk[i.id]})`:""}
 const rpC=i=>i.s==="need"&&i.pd?"done":i.s,rpL=i=>i.s==="need"?(i.pd?"ピック済":"要補充"):"補充";
-function cycS(id){const it=items.find(x=>x.id===id);if(it.s==="need"&&!it.pd){it.pd=true}else if(it.s==="need"){it.s="";it.pd=false}else{it.s="need";it.pd=false;if(!it.cs)it.cs=1}save();render()}
-function setS(id,s){const it=items.find(x=>x.id===id);it.s=it.s===s?"":s;if(it.s==="need"&&!it.cs)it.cs=1;save();render()}
+function cycS(id){const it=items.find(x=>x.id===id);if(it.s==="need"&&!it.pd){it.pd=true}else if(it.s==="need"){it.s="";it.pd=false;it.cs=0}else{it.s="need";it.pd=false;it.cs=1}save();render()}
+function setS(id,s){const it=items.find(x=>x.id===id);it.s=it.s===s?"":s;if(it.s==="need"){if(!it.cs)it.cs=1}else{it.cs=0;it.pd=false}save();render()}
 function adj(id,d){const it=items.find(x=>x.id===id);it.cs=Math.max(0,(it.cs||0)+d);save();render()}
 function setM(id,v){items.find(x=>x.id===id).m=v;save()}
 function del(id){if(confirm("この商品を削除しますか?")){items=items.filter(x=>x.id!==id);tasks=tasks.filter(t=>t.iid!==id);save();render()}}
@@ -266,7 +266,7 @@ function renameSh(){const o=shO.value,n=shN.value.trim();if(!o){rnMsg("変える
 function renameArea(){const o=raO.value,n=raN.value.trim();if(!o){rnMsg("変える売り場をプルダウンから選んでください。");return}if(!n){rnMsg("新しい名前を入力してください。");return}if(n===o){rnMsg("同じ名前です。");return}
  const c=items.filter(i=>i.a===o).length,mg=areas.includes(n);if(mg)areas=areas.filter(x=>x!==o);else areas[areas.indexOf(o)]=n;items.forEach(i=>{if(i.a===o)i.a=n});if(cat===o)cat=n;raN.value="";save();render();rnMsg("売り場「"+o+"」の "+c+"件を「"+n+"」"+(mg?"に統合しました。":"に変更しました。"))}
 function delArea(){const n=prompt("削除する売り場の名前\n"+areas.join(" / "));if(n&&areas.includes(n)){if(confirm("「"+n+"」を削除します。商品は「未設定」になります。")){areas=areas.filter(x=>x!==n);items.forEach(i=>{if(i.a===n)i.a=""});if(cat===n)cat="すべて";save();render()}}}
-function resetDay(){if(confirm("全商品の状態をリセットしますか?")){items.forEach(i=>{i.s="";i.m="";i.cs=0});save();render()}}
+function resetDay(){if(confirm("全商品の状態をリセットしますか?")){items.forEach(i=>{i.s="";i.m="";i.cs=0;i.pd=false});save();render()}}
 function render(){
  cl=["すべて",...areas];if(items.some(i=>!i.a))cl.push("未設定");if(!cl.includes(cat))cat="すべて";
  sfl.style.display=view===0||view===6||view===8?"":"none";sfl.innerHTML=view===8?`<button class="${ovE?"on":""}" onclick="togOvE()">週販・在庫 未入力</button><button class="${nuE?"on":""}" onclick="togNuE()">数更新</button><button class="${ssOld?"on":""}" onclick="togSsOld()">システム在庫 古い順</button>`:view===6?`<button class="${pxE?"on":""}" onclick="togPxE()">指数未記入</button><button class="${wdE?"on":""}" onclick="togWdE()">週販10日以上前</button>`:[["need","要補充"],["ov","過多"],["stk","在庫"],["fl","チラシ"],["nu","数更新"]].map(a=>`<button class="${sf[a[0]]?"on":""}" onclick="togSf('${a[0]}')">${a[1]}</button>`).join("");
@@ -440,7 +440,7 @@ function pAdd(raw){const c=normJ(raw);if(!c)return;const now=Date.now();if(c===l
   if(!it){if(confirm("未登録のバーコードです("+c+")。"+(cat!=="すべて"?"「"+cat+"」に":"")+"商品として登録しますか?\n(登録するとそのままピックリストに入ります。キャンセルするとJANストックに入れます)")){if(scanning)closeScan();clearForm();pickReg=true;fJan.value=c;if(cat!=="すべて"&&cat!=="未設定")fA.value=cat;openForm();fN.focus();pmT="登録中: "+c;if(view===2)render();return}
    if(!jstock.includes(c)){jstock.unshift(c);save()}m="未登録のJANです: "+c+"(JANストックに入れました)"}
   else if(cat!=="すべて"&&!ms.some(i=>(i.a||"未設定")===cat)&&confirm("「"+it.n+"」は「"+[...new Set(ms.map(i=>i.a||"未設定"))].join("・")+"」に登録されています。\n「"+cat+"」にも追加展開しますか?\n(キャンセルすると、登録のある売り場の商品をピックします)")){if(scanning)closeScan();edit(it.id);dupPlace();if(cat!=="未設定")fA.value=cat;pickReg=true;pmT="展開中: "+it.n;if(view===2)render();return}
-  else{if(it.s==="need")it.cs=(it.cs||0)+1;else{it.s="need";it.cs=it.cs||1}save();m="要補充: "+it.n+(cat!=="すべて"?"["+(it.a||"未設定")+"]":"")+"(ピック "+it.cs+"ケース)"+(cat!=="すべて"&&(it.a||"未設定")!==cat?" ※選択中の売り場「"+cat+"」には登録がありません":"");rcP=[it.id,...rcP.filter(x=>x!==it.id)].slice(0,3);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}
+  else{if(it.s==="need")it.cs=(it.cs||0)+1;else{it.s="need";it.cs=1;it.pd=false}save();m="要補充: "+it.n+(cat!=="すべて"?"["+(it.a||"未設定")+"]":"")+"(ピック "+it.cs+"ケース)"+(cat!=="すべて"&&(it.a||"未設定")!==cat?" ※選択中の売り場「"+cat+"」には登録がありません":"");rcP=[it.id,...rcP.filter(x=>x!==it.id)].slice(0,3);try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}
  pmT=m;if(scanning&&scanT==="pick"){sm.textContent=m;pkOv()}if(view===2)render()}
 function jAdd(raw){const c=normJ(raw);let m;if(!c)return;
  if(c.length>13)m="桁数が合いません: "+c;
