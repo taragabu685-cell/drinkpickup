@@ -129,7 +129,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <div class="row" style="margin:0"><b style="font-size:14px">スキャンしてピックリストに追加</b><button class="sec" style="border:1px solid var(--bd);border-radius:50%;width:30px;height:30px;padding:0;text-decoration:none" onclick="togPQ()">？</button></div>
 <div id="pHelp" style="display:none;font-size:12px;color:var(--sub);margin:4px 0">補充が必要な商品のバーコードを読むと「要補充」になり、下のリストに出ます。同じ商品をもう一度読むと1ケース増えます(数は下のリストで±調整できます)。Bluetoothスキャナーは枠をタップしなくても読めます。</div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px"><input id="pIn" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" inputmode="none" placeholder="タップしてスキャン" onkeydown="if(event.key==='Enter'){event.preventDefault();pAdd(this.value);this.value=''}">
-<button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('pick')">📷 カメラで連続</button>
+<button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('pick')">📷 カメラでスキャン</button>
 <button class="pri g" id="pclr" style="margin:0;font-size:14px;padding:12px 4px" onclick="clearPicked()">ピック済みを削除</button>
 <button class="pri g" id="pall" onclick="clearAllPick()" style="margin:0;color:var(--out);font-size:14px;padding:12px 4px">全リセット</button></div>
 <div id="pmsg" style="font-size:13px;margin-top:6px"></div>
