@@ -119,7 +119,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <div class="chips" id="chips"></div><div class="chips" id="sfl" style="display:none"></div></div>
 <button class="pri g" id="bkT" style="margin:0 0 8px;display:none" onclick="togBulk()">区分を一括変更</button>
 <div class="add" id="sForm" style="display:none;margin:0 0 10px">
-<div class="two" style="align-items:center"><span style="font-size:13px;white-space:nowrap">参考の掛け率</span><input id="cr" type="number" inputmode="decimal" style="width:80px" onchange="setCfg()"><span style="font-size:13px">%</span><select id="cd" onchange="setCfg()"><option value="round">四捨五入</option><option value="ceil">切り上げ</option><option value="floor">切り捨て</option></select></div>
+<div class="two" style="align-items:center"><span style="font-size:13px;white-space:nowrap;margin-right:auto">参考の掛け率</span><input id="cr" type="number" inputmode="decimal" style="width:80px" onchange="setCfg()"><span style="font-size:13px">%</span><select id="cd" style="width:auto;flex:none" onchange="setCfg()"><option value="round">四捨五入</option><option value="ceil">切り上げ</option><option value="floor">切り捨て</option></select></div>
 <div id="sp" style="font-size:13px;color:var(--sub);margin:6px 0"></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="pri" style="font-size:14px;padding:12px 4px" onclick="oneOpen()">▶ 1枚ずつ表示</button><button class="pri" style="font-size:14px;padding:12px 4px" onclick="finishPost()">✅ まとめて投稿完了</button></div>
 <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="pri g" style="font-size:14px;padding:12px 4px" onclick="togPh()" id="phb">📋 投稿履歴</button>
