@@ -142,7 +142,12 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('stock')">📷 カメラでスキャン</button></div>
 <div id="jm" style="font-size:13px;margin-top:6px"></div>
 </div>
-<div class="add" id="tForm" style="display:none;margin:0 0 10px"><b style="font-size:14px">その他のタスクを追加</b><input id="tkIn" placeholder="例: 冷ケース2段目の値札確認" onkeydown="if(event.key==='Enter')addTask()"><button class="pri" style="display:block;margin-left:auto;width:auto;min-height:0;height:auto;padding:7px 18px;font-size:13px;border-radius:999px" onclick="addTask()">追加する</button></div>
+<div class="add" id="tForm" style="display:none;margin:0 0 10px"><div class="row" style="margin:0"><b style="font-size:14px">スキャンして在庫確認を追加</b><button class="sec" style="border:1px solid var(--bd);border-radius:50%;width:30px;height:30px;padding:0;text-decoration:none" onclick="togTQ()">？</button></div>
+<div id="tHelp" style="display:none;font-size:12px;color:var(--sub);margin:4px 0">商品のバーコードを読むと、その商品の「システム在庫確認」のカードがタスクに追加されます。同じ商品をもう一度読んでも重複しません。Bluetoothスキャナーは枠をタップしなくても読めます。</div>
+<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px"><input id="tsIn" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" inputmode="none" placeholder="タップしてスキャン" onkeydown="if(event.key==='Enter'){event.preventDefault();tAdd(this.value);this.value=''}">
+<button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('task')">📷 カメラでスキャン</button></div>
+<div id="tsm" style="font-size:13px;margin:6px 0 12px"></div>
+<b style="font-size:14px">その他のタスクを追加</b><input id="tkIn" placeholder="例: 冷ケース2段目の値札確認" onkeydown="if(event.key==='Enter')addTask()"><button class="pri" style="display:block;margin-left:auto;width:auto;min-height:0;height:auto;padding:7px 18px;font-size:13px;border-radius:999px" onclick="addTask()">追加する</button></div>
 <div class="add" id="mForm" style="display:none;margin:0 0 10px">
 <b style="font-size:14px">メモを書く</b>
 <input id="mMk" list="mks" placeholder="タイトル(例: メーカー名・件名)">
@@ -275,7 +280,7 @@ function render(){
  mf.innerHTML=`<option value="">メーカー: すべて</option>`+mkl.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("");if(!mkl.includes(mfv))mfv="";mf.value=mfv;
  shFill();shFill2();
  srs.innerHTML=[...new Set(items.map(i=>i.sr).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join("");
- jmp.style.display=(view===0||view===2)&&!bulk?"block":"none";if(jmp.style.display==="none")jmpClose();wlLbl();fillRn();toolsBox.style.display=view===7?"":"none";if(view===7)arRender();srBtn.style.display=scBtn.style.display=[0,1,2,6,8].includes(view)?"":"none";srBtn.className=q?"on":"";if(srOn&&![0,1,2,6,8].includes(view))srClose();if(srOn&&document.activeElement!==sin2)sin2.value=qin.value;qx.style.display=qin.value?"block":"none";frw.style.display=(q||cat!=="すべて"||mfv||(view===0&&sfAny()))?"block":"none";bulkUI();mf.style.display=(view===0||view===3)?"":"none";mForm.style.display=view===3?"":"none";tForm.style.display=view===4?"":"none";jForm.style.display=view===5?"":"none";fab.style.display=view===0&&!bulk?"":"none";sForm.style.display=view===6?"":"none";t5.textContent="スキャン"+(jstock.length?" "+jstock.length:"");{const pg={},pn=items.filter(i=>i.px&&!i.pf&&!i.ar).filter(i=>{if(i.g){if(pg[i.g])return false;pg[i.g]=1}return true}).length;t6.textContent="指数"+(pn?" "+pn:"")}{const n=tasks.filter(t=>!t.done).length;t4.textContent="タスク"+(n?" "+n:"")}
+ jmp.style.display=(view===0||view===2)&&!bulk?"block":"none";if(jmp.style.display==="none")jmpClose();wlLbl();fillRn();toolsBox.style.display=view===7?"":"none";if(view===7)arRender();srBtn.style.display=scBtn.style.display=[0,1,2,6,8].includes(view)?"":"none";srBtn.className=q?"on":"";if(srOn&&![0,1,2,6,8].includes(view))srClose();if(srOn&&document.activeElement!==sin2)sin2.value=qin.value;qx.style.display=qin.value?"block":"none";frw.style.display=(q||cat!=="すべて"||mfv||(view===0&&sfAny()))?"block":"none";bulkUI();mf.style.display=(view===0||view===3)?"":"none";mForm.style.display=view===3?"":"none";tForm.style.display=view===4?"":"none";tsm.textContent=tkMsg;jForm.style.display=view===5?"":"none";fab.style.display=view===0&&!bulk?"":"none";sForm.style.display=view===6?"":"none";t5.textContent="スキャン"+(jstock.length?" "+jstock.length:"");{const pg={},pn=items.filter(i=>i.px&&!i.pf&&!i.ar).filter(i=>{if(i.g){if(pg[i.g])return false;pg[i.g]=1}return true}).length;t6.textContent="指数"+(pn?" "+pn:"")}{const n=tasks.filter(t=>!t.done).length;t4.textContent="タスク"+(n?" "+n:"")}
  mks.innerHTML=mkl.map(m=>`<option value="${esc(m)}">`).join("");
  const ia=items.filter(i=>!i.ar),done=ia.filter(i=>i.s==="need"&&i.pd).length,need=ia.filter(i=>i.s==="need").length,out=ia.filter(i=>i.s==="out").length,un=ia.length-done-need-out;
  pb.style.width=(ia.length?done/ia.length*100:0)+"%";
@@ -350,6 +355,15 @@ function editMemo(id){const m=memos.find(x=>x.id===id);editM=id;mMk.value=m.mk;m
 const TN=["システム在庫確認","追加発注","在庫数修正","その他"],TT=[[0,"在庫"]];
 const hasT=(id,t)=>tasks.some(x=>x.iid===id&&x.t===t&&!x.done);
 function togT(id,t){const k=tasks.findIndex(x=>x.iid===id&&x.t===t&&!x.done);if(k>=0)tasks.splice(k,1);else tasks.push({id:Date.now(),iid:id,t,x:"",done:false,d:today()});save();render()}
+let lastTk={c:"",t:0},tkMsg="";
+function togTQ(){tHelp.style.display=tHelp.style.display==="none"?"block":"none"}
+function tAdd(raw){const c=normJ(raw);if(!c)return;const now=Date.now();if(c===lastTk.c&&now-lastTk.t<2000){lastTk.t=now;return}lastTk={c,t:now};arChk(c);let m;
+ if(c.length>13||!ckd(c))m="読み取りミスの可能性があります: "+c;
+ else{const ms=items.filter(i=>!i.ar&&hasJ(i,c)),it=(cat!=="すべて"&&ms.find(i=>(i.a||"未設定")===cat))||ms[0];
+  if(!it)m="未登録のJANです: "+c;
+  else if(ms.some(i=>hasT(i.id,0)))m="すでにタスクにあります: "+it.n;
+  else{tasks.push({id:Date.now(),iid:it.id,t:0,x:"",done:false,d:today()});save();m="在庫確認に追加: "+it.n+"["+(it.a||"未設定")+"]";try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}
+ tkMsg=m;if(scanning&&scanT==="task")sm.textContent=m;if(view===4)render()}
 function addTask(){const x=tkIn.value.trim();if(!x)return;tasks.push({id:Date.now(),iid:0,t:3,x,done:false,d:today()});tkIn.value="";save();render()}
 function doneT(id){const t=tasks.find(x=>x.id===id);t.done=!t.done;save();render()}
 function noteT(id,v){tasks.find(x=>x.id===id).x=v;save()}
@@ -719,11 +733,11 @@ async function openScan(t){scanT=t;ov.style.display="flex";pkq.style.display="no
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});vid.srcObject=stream;await vid.play()}catch(e){sm.textContent="カメラを使えませんでした。バーコードの数字を手入力してください。";return}
  scanning=true;sm.textContent="バーコードを画面に映してください";
  if("BarcodeDetector" in window){const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
-  const loop=async()=>{if(!scanning)return;try{const r=await det.detect(vid);if(r.length){got(r[0].rawValue);if(scanT!=="stock"&&scanT!=="pick")return}}catch(e){}setTimeout(loop,200)};loop()}
+  const loop=async()=>{if(!scanning)return;try{const r=await det.detect(vid);if(r.length){got(r[0].rawValue);if(scanT!=="stock"&&scanT!=="pick"&&scanT!=="task")return}}catch(e){}setTimeout(loop,200)};loop()}
  else if(window.ZXing){try{zr=new ZXing.BrowserMultiFormatReader();zr.decodeFromVideoElement(vid,r=>{if(r&&scanning)got(r.getText())})}catch(e){sm.textContent="スキャンに失敗しました。手入力してください。"}}
  else sm.textContent="この端末ではスキャンできません。手入力してください。"}
 function closeScan(){scanning=false;try{zr&&zr.reset()}catch(e){}zr=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}ov.style.display="none";pkq.style.display="none"}
-function got(code){const t=scanT;if(t==="pick"||(view===2&&t==="search")){pAdd(code);return}if(t==="stock"||(view===5&&t==="search")){jAdd(code);return}if(scanning){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}closeScan();
+function got(code){const t=scanT;if(t==="task"||(view===4&&t==="search")){tAdd(code);return}if(t==="pick"||(view===2&&t==="search")){pAdd(code);return}if(t==="stock"||(view===5&&t==="search")){jAdd(code);return}if(scanning){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}closeScan();
  if(t==="form"){fJan.value=code;return}
  if(t==="formc"){fCj.value=code;return}
  if(view===8){q=normJ(code);qin.value=q;render();return}
