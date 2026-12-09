@@ -33,7 +33,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:1 0 auto;padding:10px 13px 9px;white-space:nowrap;border:1px solid var(--bd);border-bottom:1px solid transparent;border-radius:10px 10px 0 0;background:var(--bg);color:var(--sub);font-size:13px;position:relative}
 .tabs button.on{background:var(--card);color:var(--tx);font-weight:700;border-top:3px solid var(--ac);border-bottom:1px solid var(--card);padding-top:8px}
-.chips{display:flex;gap:6px;overflow-x:auto;margin-bottom:8px;padding-bottom:2px}
+.chips{display:flex;align-items:center;gap:6px;overflow-x:auto;margin-bottom:8px;padding-bottom:2px}
 .chips button{flex:none;padding:7px 12px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:16px;font-size:13px}.chips button.on{border-color:var(--ac);color:var(--ac);font-weight:600}
 #gm,#mf{width:100%;padding:8px;margin-bottom:8px;border:1px solid var(--bd);border-radius:8px;background:var(--card);color:var(--tx)}
 .gh{font-size:13px;font-weight:700;color:var(--sub);margin:12px 2px 6px;display:flex;justify-content:space-between}
@@ -123,8 +123,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <label style="font-size:13px;display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="cb" style="width:auto;margin:0" onchange="setCfg()">バーコードを全商品に常に表示</label>
 <label style="font-size:13px;display:flex;gap:6px;align-items:center;margin:8px 0"><input type="checkbox" id="cb2" style="width:auto;margin:0" onchange="setCfg()">指数対象の商品だけ表示(売場巡回で「指数」を押した商品)</label>
 <div id="sp" style="font-size:13px;color:var(--sub);margin:6px 0"></div>
-<button class="pri" onclick="oneOpen()">▶ 1枚ずつ表示モード(バーコードを順にスキャン)</button>
-<button class="pri" onclick="finishPost()">✅ まとめて投稿を完了(日付とリストを履歴に保存)</button>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="pri" style="font-size:14px;padding:12px 4px" onclick="oneOpen()">▶ 1枚ずつ表示</button><button class="pri" style="font-size:14px;padding:12px 4px" onclick="finishPost()">✅ まとめて投稿完了</button></div>
 <button class="pri g" onclick="togPh()" id="phb">📋 投稿履歴を見る</button>
 <button class="pri g" onclick="resetPf()">記録せずに指数の対象だけリセット</button>
 </div>
@@ -269,7 +268,7 @@ function delArea(){const n=prompt("削除する売り場の名前\n"+areas.join(
 function resetDay(){if(confirm("全商品の状態をリセットしますか?")){items.forEach(i=>{i.s="";i.m="";i.cs=0;i.pd=false});save();render()}}
 function render(){
  cl=["すべて",...areas];if(items.some(i=>!i.a))cl.push("未設定");if(!cl.includes(cat))cat="すべて";
- sfl.style.display=view===0||view===6||view===8?"":"none";sfl.innerHTML=view===8?`<button class="${ovE?"on":""}" onclick="togOvE()">週販・在庫 未入力</button><button class="${nuE?"on":""}" onclick="togNuE()">数更新</button><button class="${ssOld?"on":""}" onclick="togSsOld()">システム在庫 古い順</button>`:view===6?`<button class="${pxE?"on":""}" onclick="togPxE()">指数未記入</button><button class="${wdE?"on":""}" onclick="togWdE()">週販10日以上前</button><span class="loc" style="align-self:center">バーコード:</span>${[["j","JANのみ"],["p","指数のみ"],["b","両方"]].map(a=>`<button class="${bmO()===a[0]?"on":""}" onclick="setBm('${a[0]}')">${a[1]}</button>`).join("")}`:[["need","要補充"],["ov","過多"],["stk","在庫"],["fl","チラシ"],["nu","数更新"]].map(a=>`<button class="${sf[a[0]]?"on":""}" onclick="togSf('${a[0]}')">${a[1]}</button>`).join("");
+ sfl.style.display=view===0||view===6||view===8?"":"none";sfl.innerHTML=view===8?`<button class="${ovE?"on":""}" onclick="togOvE()">週販・在庫 未入力</button><button class="${nuE?"on":""}" onclick="togNuE()">数更新</button><button class="${ssOld?"on":""}" onclick="togSsOld()">システム在庫 古い順</button>`:view===6?`<button class="${pxE?"on":""}" onclick="togPxE()">指数未記入</button><button class="${wdE?"on":""}" onclick="togWdE()">週販10日以上前</button><span class="loc" style="flex:none;white-space:nowrap;margin:0 0 0 4px">バーコード:</span>${[["j","JANのみ"],["p","指数のみ"],["b","両方"]].map(a=>`<button class="${bmO()===a[0]?"on":""}" onclick="setBm('${a[0]}')">${a[1]}</button>`).join("")}`:[["need","要補充"],["ov","過多"],["stk","在庫"],["fl","チラシ"],["nu","数更新"]].map(a=>`<button class="${sf[a[0]]?"on":""}" onclick="togSf('${a[0]}')">${a[1]}</button>`).join("");
  chips.innerHTML=(view!==0&&view!==2&&view!==6&&view!==8)?"":cl.map((k,i)=>`<button class="${k===cat?"on":""}" onclick="setCat(${i})">${esc(k)}</button>`).join("");
  pForm.style.display=view===2?"":"none";pmsg.textContent=pmT;pall.textContent="ピックリストを全リセット(要補充"+items.filter(i=>i.s==="need").length+"件)";pclr.textContent="ピック済をすべて未設定に戻す("+items.filter(i=>i.s==="need"&&i.pd).length+"件)";gm.style.display=(view===0||view===2)?"":"none";gm.value=view===2?pm:gmode;
  const keepA=fA.value;fA.innerHTML=[...areas,""].map(a=>`<option value="${esc(a)}">${esc(a||"売り場未設定")}</option>`).join("");fA.value=keepA;
@@ -300,7 +299,7 @@ function render(){
   const jg=cfg.jg||{},names=[...new Set(jstock.map(c=>jg[c]).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja")),ng=jstock.filter(c=>!jg[c]),nsel=jstock.filter(c=>jsel[c]).length;
   jOrd=[...ng,...names.flatMap(n=>jstock.filter(c=>jg[c]===n))];if(j1>=0){listEl.innerHTML="";jOne();return}
   const sec=(lb,arr,gn)=>arr.length?`<div class="gh"><span>${esc(lb)} ${arr.length}件</span><span><button class="sec" onclick="jsGrp(${gn===null?"null":"'"+esc(gn).replace(/'/g,"&#39;")+"'"})">グループを選択</button>${gn===null?"":`<button class="sec" onclick="copyG('${esc(gn).replace(/'/g,"&#39;")}',this)">コピー</button>`}</span></div>`+arr.map(jr).join(""):"";
-  listEl.innerHTML=`<button class="pri" onclick="jOpen()">▶ 1枚ずつ表示モード(バーコードを順に表示)</button><div class="item"><div class="row"><b style="font-size:13px">${nsel}件選択</b><span><button class="sec" onclick="jsAll()">すべて選択</button><button class="sec" onclick="jsNone()">解除</button></span></div><div class="bbr"><input id="jgIn" list="jgl" placeholder="グループ名(例: 新商品)" value="${esc(jgName)}" oninput="jgName=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();jgSet()}"><datalist id="jgl">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div><div class="row"><button class="sec" onclick="jgSet()">選択をこのグループに入れる</button><button class="sec" onclick="jgOut()">選択をグループから外す</button></div></div>`
+  listEl.innerHTML=`<button class="pri" onclick="jOpen()">▶ 1枚ずつ表示モード</button><div class="item"><div class="row"><b style="font-size:13px">${nsel}件選択</b><span><button class="sec" onclick="jsAll()">すべて選択</button><button class="sec" onclick="jsNone()">解除</button></span></div><div class="bbr"><input id="jgIn" list="jgl" placeholder="グループ名(例: 新商品)" value="${esc(jgName)}" oninput="jgName=this.value" onkeydown="if(event.key==='Enter'){event.preventDefault();jgSet()}"><datalist id="jgl">${names.map(n=>`<option value="${esc(n)}">`).join("")}</datalist></div><div class="row"><button class="sec" onclick="jgSet()">選択をこのグループに入れる</button><button class="sec" onclick="jgOut()">選択をグループから外す</button></div></div>`
    +`<div class="gh"><span>未登録JAN ${jstock.length}件</span><span><button class="sec" onclick="copyJ(0,this)">JAN一覧をコピー</button><button class="sec" onclick="copyJ(1,this)">調査依頼文をコピー</button></span></div>`
    +sec("未分類",ng,null)+names.map(n=>sec("グループ: "+n,jstock.filter(c=>jg[c]===n),n)).join("")+`<div class="row"><button class="sec" onclick="clearJ()">すべて削除</button></div>`;return}
  if(view===4){const nm=id=>items.find(i=>i.id===id);
