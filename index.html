@@ -138,8 +138,8 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <div class="add" id="jForm" style="display:none;margin:0 0 10px">
 <div class="row" style="margin:0"><b style="font-size:14px">JANをどんどんスキャン</b><button class="sec" style="border:1px solid var(--bd);border-radius:50%;width:30px;height:30px;padding:0;text-decoration:none" onclick="togJH()">？</button></div>
 <div id="jHelp" style="display:none;font-size:12px;color:var(--sub);margin:4px 0">下の枠をタップしてBluetoothスキャナーで読むと、未登録のJANが溜まります(枠を選んでいなくても読めます)。カメラでの連続スキャンもできます。登録済みの商品や読み間違いは弾きます。</div>
-<input id="jIn" inputmode="none" placeholder="ここをタップしてスキャン" onkeydown="if(event.key==='Enter'){event.preventDefault();jAdd(this.value);this.value=''}">
-<button class="pri g" onclick="openScan('stock')">📷 カメラで連続スキャン</button>
+<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px"><input id="jIn" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" inputmode="none" placeholder="タップしてスキャン" onkeydown="if(event.key==='Enter'){event.preventDefault();jAdd(this.value);this.value=''}">
+<button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('stock')">📷 カメラでスキャン</button></div>
 <div id="jm" style="font-size:13px;margin-top:6px"></div>
 </div>
 <div class="add" id="tForm" style="display:none;margin:0 0 10px"><b style="font-size:14px">その他のタスクを追加</b><input id="tkIn" placeholder="例: 冷ケース2段目の値札確認" onkeydown="if(event.key==='Enter')addTask()"><button class="pri" style="display:block;margin-left:auto;width:auto;min-height:0;height:auto;padding:7px 18px;font-size:13px;border-radius:999px" onclick="addTask()">追加する</button></div>
