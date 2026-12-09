@@ -130,7 +130,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <div style="font-size:12px;color:var(--sub);margin:4px 0">補充が必要な商品のバーコードを読むと「要補充」になり、下のリストに出ます。同じ商品をもう一度読むと1ケース増えます(数は下のリストで±調整できます)。Bluetoothスキャナーは枠をタップしなくても読めます。</div>
 <input id="pIn" inputmode="none" placeholder="ここをタップしてスキャン" onkeydown="if(event.key==='Enter'){event.preventDefault();pAdd(this.value);this.value=''}">
 <button class="pri g" onclick="openScan('pick')">📷 カメラで連続スキャン</button>
-<button class="pri g" id="pclr" onclick="clearPicked()">ピック済をすべて未設定に戻す</button>
+<button class="pri g" id="pclr" onclick="clearPicked()">ピック済みを削除</button>
 <button class="pri g" id="pall" onclick="clearAllPick()" style="color:var(--out)">ピックリストを全リセット</button>
 <div id="pmsg" style="font-size:13px;margin-top:6px"></div>
 </div>
@@ -268,7 +268,7 @@ function render(){
  cl=["すべて",...areas];if(items.some(i=>!i.a))cl.push("未設定");if(!cl.includes(cat))cat="すべて";
  sfl.style.display=view===0||view===6||view===8?"":"none";sfl.innerHTML=view===8?`<button class="${ovE?"on":""}" onclick="togOvE()">週販・在庫 未入力</button><button class="${nuE?"on":""}" onclick="togNuE()">数更新</button><button class="${ssOld?"on":""}" onclick="togSsOld()">システム在庫 古い順</button>`:view===6?`<button class="${pxE?"on":""}" onclick="togPxE()">指数未記入</button><button class="${wdE?"on":""}" onclick="togWdE()">週販10日以上前</button><span class="loc" style="flex:none;white-space:nowrap;margin:0 0 0 4px">バーコード:</span>${[["j","JANのみ"],["p","指数のみ"],["b","両方"]].map(a=>`<button class="${bmO()===a[0]?"on":""}" onclick="setBm('${a[0]}')">${a[1]}</button>`).join("")}`:[["need","要補充"],["ov","過多"],["stk","在庫"],["fl","チラシ"],["nu","数更新"]].map(a=>`<button class="${sf[a[0]]?"on":""}" onclick="togSf('${a[0]}')">${a[1]}</button>`).join("");
  chips.innerHTML=(view!==0&&view!==2&&view!==6&&view!==8)?"":cl.map((k,i)=>`<button class="${k===cat?"on":""}" onclick="setCat(${i})">${esc(k)}</button>`).join("");
- pForm.style.display=view===2?"":"none";pmsg.textContent=pmT;pall.textContent="ピックリストを全リセット(要補充"+items.filter(i=>i.s==="need").length+"件)";pclr.textContent="ピック済をすべて未設定に戻す("+items.filter(i=>i.s==="need"&&i.pd).length+"件)";gm.style.display=(view===0||view===2)?"":"none";gm.value=view===2?pm:gmode;
+ pForm.style.display=view===2?"":"none";pmsg.textContent=pmT;pall.textContent="ピックリストを全リセット(要補充"+items.filter(i=>i.s==="need").length+"件)";pclr.textContent="ピック済みを削除("+items.filter(i=>i.s==="need"&&i.pd).length+"件)";gm.style.display=(view===0||view===2)?"":"none";gm.value=view===2?pm:gmode;
  const keepA=fA.value;fA.innerHTML=[...areas,""].map(a=>`<option value="${esc(a)}">${esc(a||"売り場未設定")}</option>`).join("");fA.value=keepA;
  const mkl=[...new Set([...items.map(i=>i.mk),...memos.map(m=>m.mk)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,"ja"));
  mf.innerHTML=`<option value="">メーカー: すべて</option>`+mkl.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("");if(!mkl.includes(mfv))mfv="";mf.value=mfv;
@@ -478,8 +478,8 @@ function clearAllPick(){const L=items.filter(i=>i.s==="need");if(!L.length){aler
  if(!confirm("ピックリストを全リセットします。要補充の "+L.length+"件(ピック済を含む)を、すべて未設定に戻し、ケース数も0にします。よろしいですか?"))return;
  L.forEach(i=>{i.s="";i.pd=false;i.cs=0});pmT="ピックリストを全リセットしました("+L.length+"件)";save();render()}
 function clearPicked(){const L=items.filter(i=>i.s==="need"&&i.pd);if(!L.length){alert("ピック済の商品はありません。");return}
- if(!confirm("ピック済の "+L.length+"件を、すべて未設定(補充なし)に戻します。よろしいですか?"))return;
- L.forEach(i=>{i.s="";i.pd=false;i.cs=0});pmT=L.length+"件を未設定に戻しました";save();render()}
+ if(!confirm("ピック済の "+L.length+"件を、ピックリストから削除します(商品自体は消えません)。よろしいですか?"))return;
+ L.forEach(i=>{i.s="";i.pd=false;i.cs=0});pmT=L.length+"件をピックリストから削除しました";save();render()}
 function togP(id){const i=items.find(x=>x.id===id);i.pd=!i.pd;save();render()}
 function ptot(i){if(i.a!=="冷ケース")return "";const same=x=>i.jan&&x.jan?jk(x.jan)===jk(i.jan):x.n===i.n,o=items.filter(x=>x!==i&&x.s==="need"&&(x.cs||0)>0&&same(x));if(!o.length)return "";const t=(i.cs||0)+o.reduce((a,x)=>a+(x.cs||0),0);return `<div style="margin-top:3px;font-size:12px;font-weight:700;color:#b45f00;background:#fff1dc;border-radius:6px;padding:2px 6px;display:inline-block">全売場で計 ${t}ケース <span style="font-weight:400">(冷ケース${i.cs||0}＋${o.map(x=>esc(x.a||"未設定")+x.cs).join("・")})</span></div>`}
 function pickRow(i){const nm=(i.sr&&!i.n.includes(i.sr)?i.sr+" ":"")+i.n,sub=pm==="maker"?(i.a||"未設定")+(i.sh?" "+shL(i.sh):""):(i.mk||"メーカー未設定");
