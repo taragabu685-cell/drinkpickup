@@ -131,8 +131,8 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px"><input id="pIn" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" inputmode="none" placeholder="タップしてスキャン" onkeydown="if(event.key==='Enter'){event.preventDefault();pAdd(this.value);this.value=''}">
 <button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('pick')">📷 カメラでスキャン</button>
 </div>
-<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button class="pri g" id="pclr" style="margin:0;width:38%;font-size:14px;padding:12px 4px" onclick="clearPicked()">ピック済みを削除</button>
-<button class="pri g" id="pall" onclick="clearAllPick()" style="margin:0;width:38%;color:var(--out);font-size:14px;padding:12px 4px">全リセット</button></div>
+<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button class="pri g" id="pclr" style="margin:0;width:38%;font-size:13px;padding:7px 4px;border-radius:18px" onclick="clearPicked()">ピック済みを削除</button>
+<button class="pri g" id="pall" onclick="clearAllPick()" style="margin:0;width:38%;color:var(--out);font-size:13px;padding:7px 4px;border-radius:18px">全リセット</button></div>
 <div id="pmsg" style="font-size:13px;margin-top:6px"></div>
 </div>
 <div class="add" id="jForm" style="display:none;margin:0 0 10px">
