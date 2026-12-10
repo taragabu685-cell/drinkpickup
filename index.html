@@ -142,8 +142,9 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('stock')">📷 カメラでスキャン</button></div>
 <div id="jm" style="font-size:13px;margin-top:6px"></div>
 </div>
-<div class="add" id="tForm" style="display:none;margin:0 0 10px"><div class="row" style="margin:0"><b style="font-size:14px">スキャンして在庫確認を追加</b><button class="sec" style="border:1px solid var(--bd);border-radius:50%;width:30px;height:30px;padding:0;text-decoration:none" onclick="togTQ()">？</button></div>
-<div id="tHelp" style="display:none;font-size:12px;color:var(--sub);margin:4px 0">商品のバーコードを読むと、その商品の「システム在庫確認」のカードがタスクに追加されます。同じ商品をもう一度読んでも重複しません。Bluetoothスキャナーは枠をタップしなくても読めます。</div>
+<div class="add" id="tForm" style="display:none;margin:0 0 10px"><div class="row" style="margin:0"><b style="font-size:14px">スキャンしてタスクに追加</b><button class="sec" style="border:1px solid var(--bd);border-radius:50%;width:30px;height:30px;padding:0;text-decoration:none" onclick="togTQ()">？</button></div>
+<div id="tHelp" style="display:none;font-size:12px;color:var(--sub);margin:4px 0">読む前に「在庫」か「要発注」を選びます。商品のバーコードを読むと、選んだ種類のタスクが追加されます(要発注は📝の画面つき)。同じ商品を同じ種類でもう一度読んでも重複しません。Bluetoothスキャナーは枠をタップしなくても読めます。</div>
+<div id="tsel" style="display:flex;gap:6px;align-items:center;margin-top:6px"></div>
 <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px"><input id="tsIn" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" inputmode="none" placeholder="タップしてスキャン" onkeydown="if(event.key==='Enter'){event.preventDefault();tAdd(this.value);this.value=''}">
 <button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('task')">📷 カメラでスキャン</button></div>
 <div id="tsm" style="font-size:13px;margin:6px 0 12px"></div>
@@ -280,7 +281,7 @@ function render(){
  mf.innerHTML=`<option value="">メーカー: すべて</option>`+mkl.map(m=>`<option value="${esc(m)}">${esc(m)}</option>`).join("");if(!mkl.includes(mfv))mfv="";mf.value=mfv;
  shFill();shFill2();
  srs.innerHTML=[...new Set(items.map(i=>i.sr).filter(Boolean))].map(s=>`<option value="${esc(s)}">`).join("");
- jmp.style.display=(view===0||view===2)&&!bulk?"block":"none";if(jmp.style.display==="none")jmpClose();wlLbl();fillRn();toolsBox.style.display=view===7?"":"none";if(view===7)arRender();srBtn.style.display=scBtn.style.display=[0,1,2,6,8].includes(view)?"":"none";srBtn.className=q?"on":"";if(srOn&&![0,1,2,6,8].includes(view))srClose();if(srOn&&document.activeElement!==sin2)sin2.value=qin.value;qx.style.display=qin.value?"block":"none";frw.style.display=(q||cat!=="すべて"||mfv||(view===0&&sfAny()))?"block":"none";bulkUI();mf.style.display=(view===0||view===3)?"":"none";mForm.style.display=view===3?"":"none";tForm.style.display=view===4?"":"none";tsm.textContent=tkMsg;jForm.style.display=view===5?"":"none";fab.style.display=view===0&&!bulk?"":"none";sForm.style.display=view===6?"":"none";t5.textContent="スキャン"+(jstock.length?" "+jstock.length:"");{const pg={},pn=items.filter(i=>i.px&&!i.pf&&!i.ar).filter(i=>{if(i.g){if(pg[i.g])return false;pg[i.g]=1}return true}).length;t6.textContent="指数"+(pn?" "+pn:"")}{const n=tasks.filter(t=>!t.done).length;t4.textContent="タスク"+(n?" "+n:"")}
+ jmp.style.display=(view===0||view===2)&&!bulk?"block":"none";if(jmp.style.display==="none")jmpClose();wlLbl();fillRn();toolsBox.style.display=view===7?"":"none";if(view===7)arRender();srBtn.style.display=scBtn.style.display=[0,1,2,6,8].includes(view)?"":"none";srBtn.className=q?"on":"";if(srOn&&![0,1,2,6,8].includes(view))srClose();if(srOn&&document.activeElement!==sin2)sin2.value=qin.value;qx.style.display=qin.value?"block":"none";frw.style.display=(q||cat!=="すべて"||mfv||(view===0&&sfAny()))?"block":"none";bulkUI();mf.style.display=(view===0||view===3)?"":"none";mForm.style.display=view===3?"":"none";tForm.style.display=view===4?"":"none";tsm.textContent=tkMsg;tsel.innerHTML=tSelH();jForm.style.display=view===5?"":"none";fab.style.display=view===0&&!bulk?"":"none";sForm.style.display=view===6?"":"none";t5.textContent="スキャン"+(jstock.length?" "+jstock.length:"");{const pg={},pn=items.filter(i=>i.px&&!i.pf&&!i.ar).filter(i=>{if(i.g){if(pg[i.g])return false;pg[i.g]=1}return true}).length;t6.textContent="指数"+(pn?" "+pn:"")}{const n=tasks.filter(t=>!t.done).length;t4.textContent="タスク"+(n?" "+n:"")}
  mks.innerHTML=mkl.map(m=>`<option value="${esc(m)}">`).join("");
  const ia=items.filter(i=>!i.ar),done=ia.filter(i=>i.s==="need"&&i.pd).length,need=ia.filter(i=>i.s==="need").length,out=ia.filter(i=>i.s==="out").length,un=ia.length-done-need-out;
  pb.style.width=(ia.length?done/ia.length*100:0)+"%";
@@ -307,12 +308,12 @@ function render(){
    +`<div class="gh"><span>未登録JAN ${jstock.length}件</span><span><button class="sec" onclick="copyJ(0,this)">JAN一覧をコピー</button><button class="sec" onclick="copyJ(1,this)">調査依頼文をコピー</button></span></div>`
    +sec("未分類",ng,null)+names.map(n=>sec("グループ: "+n,jstock.filter(c=>jg[c]===n),n)).join("")+`<div class="row"><button class="sec" onclick="clearJ()">すべて削除</button></div>`;return}
  if(view===4){const nm=id=>items.find(i=>i.id===id);
-  const row=t=>{const it=nm(t.iid),free=!t.iid;return `<div class="item ${t.done?"done":"need"}"><div class="row"><div><div class="nm">${it?esc(it.n):esc(free?t.x:"(削除済み商品)")}</div>${it?`<div class="loc">${esc(it.mk||"メーカー未設定")} ・ ${esc(it.a||"未設定")}${it.sh?" "+shL(it.sh):""}</div>`:""}</div><button class="sec" onclick="delT(${t.id})">削除</button></div>${free?"":`<input class="note" placeholder="メモ(例: システム在庫12→実数8)" value="${esc(t.x)}" onchange="noteT(${t.id},this.value)">`}${it&&it.jan?`<button class="sec" onclick="tbt(${t.id})">${BCI}</button>`+(bo["t"+t.id]?bcA(it):""):""}${t.t===0&&it?triage(t):""}${it&&t.t!==1?cntBox(t,it):""}<div class="row" style="justify-content:flex-end"><button class="sec ${t.done?"":"done on"}" style="padding:6px 16px;font-size:13px;min-height:0;height:auto;border-radius:999px" onclick="doneT(${t.id})">${t.done?"未完了に戻す":"完了にする"}</button></div></div>`};
+  const row=t=>{const it=nm(t.iid),free=!t.iid;return `<div class="item ${t.done?"done":"need"}"><div class="row"><div><div class="nm">${it?esc(it.n):esc(free?t.x:"(削除済み商品)")}</div>${it?`<div class="loc">${esc(it.mk||"メーカー未設定")} ・ ${esc(it.a||"未設定")}${it.sh?" "+shL(it.sh):""}</div>`:""}</div><button class="sec" onclick="delT(${t.id})">削除</button></div>${free?"":`<input class="note" placeholder="メモ(例: システム在庫12→実数8)" value="${esc(t.x)}" onchange="noteT(${t.id},this.value)">`}${it&&it.jan?`<button class="sec" onclick="tbt(${t.id})">${BCI}</button>`+(bo["t"+t.id]?bcA(it):""):""}${t.t===0&&it?triage(t):""}${it&&t.t!==1?cntBox(t,it):""}${it&&t.t===1?`<div style="margin-top:6px;padding:8px;border:1px dashed #1c7ed6;border-radius:8px">${ovBody(it,true)}</div>`:""}<div class="row" style="justify-content:flex-end"><button class="sec ${t.done?"":"done on"}" style="padding:6px 16px;font-size:13px;min-height:0;height:auto;border-radius:999px" onclick="doneT(${t.id})">${t.done?"未完了に戻す":"完了にする"}</button></div></div>`};
   const ord=t=>{const it=nm(t.iid);return it?String(Math.max(areas.indexOf(it.a),0)).padStart(2,"0")+shK(it.sh)+it.n:"~"+t.id};
   const op=tasks.filter(t=>!t.done),dn=tasks.filter(t=>t.done);let h="";
   [0,1,2,3].forEach(k=>{const g=op.filter(t=>t.t===k).sort((a,b)=>ord(a).localeCompare(ord(b),"ja"));if(g.length)h+=`<div class="gh"><span>${TN[k]}</span><span>${g.length}件</span></div>`+g.map(row).join("")});
   if(dn.length)h+=`<div class="gh"><span>完了済み</span><span>${dn.length}件 <button class="sec" onclick="clearDone()">まとめて削除</button></span></div>`+dn.map(row).join("");
-  listEl.innerHTML=h||`<div class="empty">タスクはありません。売場巡回で商品の「在庫確認」などを押すと、ここに溜まります</div>`;return}
+  listEl.innerHTML=h||`<div class="empty">タスクはありません。売場巡回で商品の「在庫」「要発注」などを押すと、ここに溜まります</div>`;return}
  if(view===3){const ms=memos.filter(m=>(!mfv||m.mk===mfv)&&(!q||(m.mk+m.x).toLowerCase().includes(q))).sort((a,b)=>b.d.localeCompare(a.d)||b.id-a.id);
   listEl.innerHTML=ms.length?ms.map(m=>`<div class="item"><div class="row"><div><div class="nm">${esc(m.mk)}</div><div class="loc">${esc(m.d)}</div></div><div><button class="sec" onclick="editMemo(${m.id})">編集</button><button class="sec" onclick="delMemo(${m.id})">削除</button></div></div><div style="white-space:pre-wrap;margin-top:6px;font-size:14px">${esc(m.x)}</div></div>`).join(""):`<div class="empty">メモはまだありません</div>`;return}
  const list=items.filter(i=>!i.ar&&(!mfv||view>0||i.mk===mfv)&&(view===0?sfOk(i):true)&&(view===1?i.s==="out":view===2?(i.s==="need"&&(cat==="すべて"||(i.a||"未設定")===cat)):(cat==="すべて"||(i.a||"未設定")===cat))&&(!q||(i.n+i.mk+i.jan+i.cj+i.sr).toLowerCase().includes(q)));
@@ -352,17 +353,20 @@ function saveMemo(){const mk=mMk.value.trim(),x=mX.value.trim();if(!mk||!x){aler
  clearMemo();save();render()}
 function clearMemo(){editM=null;mX.value="";mMk.value=mfv;mD.value=today();mSave.textContent="保存する";mCancel.style.display="none"}
 function editMemo(id){const m=memos.find(x=>x.id===id);editM=id;mMk.value=m.mk;mD.value=m.d;mX.value=m.x;mSave.textContent="更新する";mCancel.style.display="";mForm.scrollIntoView({behavior:"smooth"})}
-const TN=["システム在庫確認","追加発注","在庫数修正","その他"],TT=[[0,"在庫"]];
+const TN=["システム在庫確認","要発注","在庫数修正","その他"],TT=[[0,"在庫"],[1,"要発注"]];
 const hasT=(id,t)=>tasks.some(x=>x.iid===id&&x.t===t&&!x.done);
 function togT(id,t){const k=tasks.findIndex(x=>x.iid===id&&x.t===t&&!x.done);if(k>=0)tasks.splice(k,1);else tasks.push({id:Date.now(),iid:id,t,x:"",done:false,d:today()});save();render()}
 let lastTk={c:"",t:0},tkMsg="";
 function togTQ(){tHelp.style.display=tHelp.style.display==="none"?"block":"none"}
+const tkTy=()=>cfg.tkt===1?1:0;
+function tSelH(){const on=tkTy();return `<span class="loc" style="margin:0">追加する種類:</span>`+[[0,"在庫"],[1,"要発注"]].map(a=>`<button class="sec" style="padding:4px 14px;font-size:13px;border-radius:999px;text-decoration:none;border:1px solid var(--bd);${on===a[0]?"background:#1c7ed6;color:#fff;border-color:#1c7ed6":""}" onclick="setTkTy(${a[0]})">${on===a[0]?"✔ ":""}${a[1]}</button>`).join("")}
+function setTkTy(k){cfg.tkt=k;save();render()}
 function tAdd(raw){const c=normJ(raw);if(!c)return;const now=Date.now();if(c===lastTk.c&&now-lastTk.t<2000){lastTk.t=now;return}lastTk={c,t:now};arChk(c);let m;
  if(c.length>13||!ckd(c))m="読み取りミスの可能性があります: "+c;
  else{const ms=items.filter(i=>!i.ar&&hasJ(i,c)),it=(cat!=="すべて"&&ms.find(i=>(i.a||"未設定")===cat))||ms[0];
   if(!it)m="未登録のJANです: "+c;
-  else if(ms.some(i=>hasT(i.id,0)))m="すでにタスクにあります: "+it.n;
-  else{tasks.push({id:Date.now(),iid:it.id,t:0,x:"",done:false,d:today()});save();m="在庫確認に追加: "+it.n+"["+(it.a||"未設定")+"]";try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}
+  else if(ms.some(i=>hasT(i.id,tkTy())))m="すでに「"+TN[tkTy()]+"」にあります: "+it.n;
+  else{tasks.push({id:Date.now(),iid:it.id,t:tkTy(),x:"",done:false,d:today()});save();m=TN[tkTy()]+"に追加: "+it.n+"["+(it.a||"未設定")+"]";try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}}
  tkMsg=m;if(scanning&&scanT==="task")sm.textContent=m;if(view===4)render()}
 function addTask(){const x=tkIn.value.trim();if(!x)return;tasks.push({id:Date.now(),iid:0,t:3,x,done:false,d:today()});tkIn.value="";save();render()}
 function doneT(id){const t=tasks.find(x=>x.id===id);t.done=!t.done;save();render()}
@@ -381,7 +385,7 @@ function cres(t,it){const pk=it.pk||0,r=rcv(t,it),parts=[];
 let co={};
 function tco(id){co[id]=!co[id];render()}
 function setR(id,k){const t=tasks.find(x=>x.id===id);t.r=t.r===k?"":k;save();render()}
-function triage(t){const b=(k,c,l)=>`<button class="${c} ${t.r===k?"on":""}" onclick="setR(${t.id},'${k}')">${l}</button>`;const it=items.find(x=>x.id===t.iid);return `<div class="st sm" style="grid-template-columns:1fr 1fr${it?" 1fr":""}">${b("out","out","在庫なし")}${b("order","need","要発注")}${it?`<button class="ovb ${it.ov?"on":""}" onclick="togOv(${it.id})">⚠️</button>`:""}</div>`}
+function triage(t){const b=(k,c,l)=>`<button class="${c} ${t.r===k?"on":""}" onclick="setR(${t.id},'${k}')">${l}</button>`;const it=items.find(x=>x.id===t.iid);return `<div class="st sm">${b("out","out","在庫なし")}${it?`<button class="ovb ${it.ov?"on":""}" onclick="togOv(${it.id})">⚠️</button>`:""}</div>`}
 function cntBox(t,it){const open=co[t.id],sm=cres(t,it);return `<button class="sec" onclick="tco(${t.id})">本数を数える ${open?"▲":"▼"}</button>`+(open?cnt(t,it):(sm?`<div class="cres" style="font-size:13px;margin:2px 0 4px">${sm}</div>`:""))}
 function cnt(t,it){const v=x=>x===undefined||x===null?"":esc(x);
  return `<div class="cn"><div class="cr"><span>入数</span><input type="number" inputmode="numeric" value="${it.pk||""}" onchange="setPk(${it.id},this.value)"><span>本/ケース</span></div><div class="cr"><span>実数</span><input type="number" inputmode="numeric" value="${v(rcv(t,it).cc)}" oninput="setTk(${t.id},'cc',this.value)"><span>ケース＋</span><input type="number" inputmode="numeric" value="${v(rcv(t,it).cb)}" oninput="setTk(${t.id},'cb',this.value)"><span>本</span><span class="loc" id="cd${t.id}">${it.rd?dtL(it.rd)+"入力":""}</span></div><div class="cr"><span>システム在庫</span><input type="number" inputmode="numeric" value="${sysOf(t,it)==null?"":sysOf(t,it)}" oninput="setTk(${t.id},'sys',this.value)"><span>本</span><span class="loc" id="sd${t.id}">${it.ssd?dtL(it.ssd)+"入力":""}</span></div><div class="cr"><span>当日納品数</span><input type="number" inputmode="numeric" value="${it.dv==null?"":it.dv}" oninput="setTk(${t.id},'dv',this.value)"><span>本</span><span class="loc" id="dc${t.id}">${it.dv!=null?csT(it.dv,it.pk):""}</span><span class="loc" id="dd${t.id}">${it.dvd?wdL(it.dvd.slice(0,10))+"入力":""}</span></div><div class="cres" id="res${t.id}">${cres(t,it)}</div></div>`}
@@ -603,7 +607,8 @@ let odLast="",od0={},ovFz=null;
 const SHF=["pk","fc","wsv","wd","dav","dm","pxn","ss","ssd","ssm","ov","rdc","fl","ct","ar","nu"];
 function shr(i){if(!i.g)return;items.forEach(x=>{if(x===i||x.g!==i.g)return;SHF.forEach(k=>{x[k]=i[k]});x.od=(i.od||[]).map(e=>({...e}))})}
 function autoG(){const by={};items.forEach(i=>{if(i.jan){const k=jk(i.jan);(by[k]=by[k]||[]).push(i)}});Object.values(by).forEach(m=>{if(m.length<2)return;const g=(m.find(x=>x.g)||{}).g||"g"+Date.now()+m[0].id;m.forEach(x=>{if(x.g!==g){const old=x.g;x.g=g;if(old)items.forEach(y=>{if(y.g===old)y.g=g})}})})}
-function relink(){autoG();shrAll()}
+function migTk(){let ch=false;tasks.forEach(t=>{if(t.t===0&&t.r==="order"){t.r="";if(t.iid&&!tasks.some(x=>x.iid===t.iid&&x.t===1&&!x.done)){tasks.push({id:Date.now()+Math.floor(Math.random()*1e6),iid:t.iid,t:1,x:"",done:false,d:t.d||today()})}ch=true}});if(ch)save()}
+function relink(){autoG();shrAll();migTk()}
 function shrAll(){const gs={};items.forEach(i=>{if(i.g)(gs[i.g]=gs[i.g]||[]).push(i)});Object.values(gs).forEach(m=>{if(m.length<2)return;
  const by=(f,k)=>m.filter(f).sort((a,b)=>String(b[k]||"").localeCompare(String(a[k]||"")))[0];
  const w=by(x=>x.wsv!=null,"wd"),s=by(x=>x.ss!=null,"ssd"),p=m.find(x=>x.pxn!=null),k=m.find(x=>x.pk>0),f=m.find(x=>x.fc!=null),o=m.find(x=>x.od&&x.od.length);
