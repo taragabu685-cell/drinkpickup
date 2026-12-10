@@ -115,7 +115,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <div class="sum" id="sumw" style="display:none"><span id="s1"></span><span id="s2"></span></div>
 <div class="srch" style="display:none"><span class="qw"><input id="qin" placeholder="商品名・メーカー・バーコード検索" oninput="ovFz=null;q=this.value.trim().toLowerCase();render()" onkeydown="if(event.key==='Enter'&&/^\d{8,14}$/.test(this.value.trim())){scanT='search';got(this.value.trim())}"><button id="qx" class="qx" onclick="clearQ()" aria-label="検索語を消す">×</button></span><button class="ib" onclick="openScan('search')">📷</button></div>
 <div id="frw" style="display:none;margin:-2px 0 8px"><button class="sec" onclick="resetF()" style="color:var(--ac)">絞り込みをすべてリセット(検索・売り場・メーカー)</button></div>
-<div id="stk"><div class="tabs"><button id="t0" class="on" onclick="tab(0)">売場巡回</button><button id="t2" onclick="tab(2)">倉庫ピック</button><button id="t4" onclick="tab(4)">タスク</button><button id="t5" onclick="tab(5)">スキャン</button><button id="t6" onclick="tab(6)">指数</button><button id="t8" onclick="tab(8)">在庫過多</button><button id="t7" onclick="tab(7)">ツール</button><button id="t3" onclick="tab(3)">メモ</button></div>
+<div id="stk"><div class="tabs"><button id="t0" class="on" onclick="tab(0)">売場巡回</button><button id="t2" onclick="tab(2)">倉庫ピック</button><button id="t4" onclick="tab(4)">タスク</button><button id="t9" onclick="tab(9)">グループ</button><button id="t5" onclick="tab(5)">スキャン</button><button id="t6" onclick="tab(6)">指数</button><button id="t8" onclick="tab(8)">在庫過多</button><button id="t7" onclick="tab(7)">ツール</button><button id="t3" onclick="tab(3)">メモ</button></div>
 <div class="chips" id="chips"></div><div class="chips" id="sfl" style="display:none"></div></div>
 <button class="pri g" id="bkT" style="margin:0 0 8px;display:none" onclick="togBulk()">区分を一括変更</button>
 <div class="add" id="sForm" style="display:none;margin:0 0 10px">
@@ -224,14 +224,14 @@ input,select,textarea{font-size:16px;font-family:inherit}
 const KEY="hojuu-v2",OLD="hojuu-v1";
 const DA=["冷ケース","2L常温","アイスコーヒー･野菜ジュース","エンド棚","常温水","ゼリー"];
 let sf={need:false,ov:false,stk:false,fl:false,nu:false},pxE=false,ovE=false,wdE=false,nuE=false,ssOld=false;
-let items=[],areas=DA.slice(),memos=[],tasks=[],jstock=[],posts=[],cfg={rate:65,rd:"round",ovr:50},mfv="",editM=null,cat="すべて",view=0,gmode="shelf",q="",editId=null,cl=[],scanT="",scanning=false,stream=null,zr=null;
+let items=[],areas=DA.slice(),memos=[],tasks=[],groups=[],gTarget=0,gMsg="",gMsgId=0,gP={},lastG={c:"",t:0},jstock=[],posts=[],cfg={rate:65,rd:"round",ovr:50},mfv="",editM=null,cat="すべて",view=0,gmode="shelf",q="",editId=null,cl=[],scanT="",scanning=false,stream=null,zr=null;
 const norm=(x,i)=>({id:x.id||Date.now()+i,n:String(x.n||""),mk:String(x.mk||""),jan:String(x.jan||""),pk:Number(x.pk)||0,sr:String(x.sr||""),g:String(x.g||""),dav:x.dav!==undefined&&x.dav!==null&&x.dav!==""&&+x.dav>=0?+x.dav:null,dm:x.dm==="d"?"d":"w",wsv:x.wsv!==undefined&&x.wsv!==null&&x.wsv!==""?+x.wsv:(()=>{const k=Object.keys(x.ws||{}).sort().pop();return k?+x.ws[k]:null})(),pxn:x.pxn!==undefined&&x.pxn!==null&&x.pxn!==""?+x.pxn:null,pf:!!x.pf,pd:!!x.pd,px:!!x.px,wd:String(x.wd||""),ss:x.ss!==undefined&&x.ss!==null&&x.ss!==""?+x.ss:null,ssd:String(x.ssd||""),ct:!!x.ct,ar:!!x.ar,nu:!!x.nu,ssm:String(x.ssm||""),od:Array.isArray(x.od)?x.od.filter(e=>e&&e.d&&+e.q>0).map(e=>({d:String(e.d),c:+e.c||0,q:+e.q})):[],cj:String(x.cj||""),rdc:String(x.rdc||""),fl:!!x.fl,fc:x.fc!==undefined&&x.fc!==null&&x.fc!==""?+x.fc:null,ov:!!x.ov,rc:x.rc!==undefined&&x.rc!==null&&x.rc!==""?+x.rc:null,rb:x.rb!==undefined&&x.rb!==null&&x.rb!==""?+x.rb:null,rd:String(x.rd||""),dv:x.dv!==undefined&&x.dv!==null&&x.dv!==""?+x.dv:null,dvd:String(x.dvd||""),a:String(x.a||""),sh:String(x.sh||""),s:x.s==="need"?"need":"",cs:Number(x.cs)||0,m:String(x.m||"")});
 const sample=[["伊右衛門 600ml","サントリー","冷ケース","2"],["綾鷹 525ml","コカ・コーラ","冷ケース","2"],["午後の紅茶 500ml","キリン","冷ケース","3"],["サントリー天然水 2L","サントリー","2L常温",""],["いろはす 555ml","コカ・コーラ","常温水",""],["BOSS 無糖 1L","サントリー","アイスコーヒー･野菜ジュース",""]].map((a,i)=>norm({id:i+1,n:a[0],mk:a[1],a:a[2],sh:a[3]},i));
-try{let r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);items=d.items.map(norm);areas=d.areas||areas;memos=d.memos||[];tasks=d.tasks||[];jstock=d.jstock||[];posts=Array.isArray(d.posts)?d.posts:[];cfg=Object.assign(cfg,d.cfg||{})}else{r=localStorage.getItem(OLD);items=r?JSON.parse(r).map(norm):sample}}catch(e){items=sample}
-function save(){items.forEach(i=>{if(i.s!=="need"&&i.pd)i.pd=false});try{localStorage.setItem(KEY,JSON.stringify({items,areas,memos,tasks,jstock,posts,cfg}))}catch(e){}}
+try{let r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);items=d.items.map(norm);areas=d.areas||areas;memos=d.memos||[];tasks=d.tasks||[];groups=Array.isArray(d.groups)?d.groups:[];jstock=d.jstock||[];posts=Array.isArray(d.posts)?d.posts:[];cfg=Object.assign(cfg,d.cfg||{})}else{r=localStorage.getItem(OLD);items=r?JSON.parse(r).map(norm):sample}}catch(e){items=sample}
+function save(){items.forEach(i=>{if(i.s!=="need"&&i.pd)i.pd=false});try{localStorage.setItem(KEY,JSON.stringify({items,areas,memos,tasks,groups,jstock,posts,cfg}))}catch(e){}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ORD={need:0,"":1,out:2,done:3};
-function tab(v){if(v===8)ovFz=null;view=v;o1=-1;j1=-1;if(v!==0)bulk=false;t0.className=v?"":"on";t2.className=v===2?"on":"";t3.className=v===3?"on":"";t4.className=v===4?"on":"";t5.className=v===5?"on":"";t6.className=v===6?"on":"";t7.className=v===7?"on":"";t8.className=v===8?"on":"";render();try{document.getElementById("t"+v).scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}}
+function tab(v){if(v===8)ovFz=null;view=v;o1=-1;j1=-1;if(v!==0)bulk=false;t0.className=v?"":"on";t2.className=v===2?"on":"";t3.className=v===3?"on":"";t4.className=v===4?"on":"";t5.className=v===5?"on":"";t6.className=v===6?"on":"";t7.className=v===7?"on":"";t8.className=v===8?"on":"";t9.className=v===9?"on":"";render();try{document.getElementById("t"+v).scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}}
 function setCat(i){cat=cl[i];ovFz=null;render()}
 function wdL(d){const m=String(d).match(/^(\d{4})-(\d\d)-(\d\d)$/);if(!m)return d;return (+m[1]===new Date().getFullYear()?"":m[1]+"/")+(+m[2])+"/"+(+m[3])}
 function pdate(v){v=hw(String(v||"")).trim();let m=v.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})$/);if(m){const n=new Date();let y=n.getFullYear();if(new Date(y,m[1]-1,m[2])>n)y--;return y+"-"+String(m[1]).padStart(2,"0")+"-"+String(m[2]).padStart(2,"0")}return ""}
@@ -243,7 +243,7 @@ function cycS(id){const it=items.find(x=>x.id===id);if(it.s==="need"&&!it.pd){it
 function setS(id,s){const it=items.find(x=>x.id===id);it.s=it.s===s?"":s;if(it.s==="need"){if(!it.cs)it.cs=1}else{it.cs=0;it.pd=false}save();render()}
 function adj(id,d){const it=items.find(x=>x.id===id);it.cs=Math.max(0,(it.cs||0)+d);save();render()}
 function setM(id,v){items.find(x=>x.id===id).m=v;save()}
-function del(id){if(confirm("この商品を削除しますか?")){items=items.filter(x=>x.id!==id);tasks=tasks.filter(t=>t.iid!==id);save();render()}}
+function del(id){if(confirm("この商品を削除しますか?")){items=items.filter(x=>x.id!==id);tasks=tasks.filter(t=>t.iid!==id);groups.forEach(g=>{g.ids=g.ids.filter(x=>x!==id);delete g.ck[id]});save();render()}}
 function shOpts(a){return [...new Set(items.filter(i=>i.sh&&(!a||i.a===a)).map(i=>i.sh))].sort((x,y)=>shK(x).localeCompare(shK(y))).map(s=>`<option value="${esc(s)}">`).join("")}
 function shFill(){shs.innerHTML=shOpts(fA.value)}
 function shFill2(){shs2.innerHTML=shOpts(bA.value)}
@@ -286,6 +286,7 @@ function render(){
  const ia=items.filter(i=>!i.ar),done=ia.filter(i=>i.s==="need"&&i.pd).length,need=ia.filter(i=>i.s==="need").length,out=ia.filter(i=>i.s==="out").length,un=ia.length-done-need-out;
  pb.style.width=(ia.length?done/ia.length*100:0)+"%";
  sumw.style.display=view===2?"flex":"none";s1.textContent=`未確認 ${un} ／ 要補充 ${need}`;s2.textContent=`ピック済 ${done}`;if(view===2){const nd=items.filter(i=>i.s==="need");s1.textContent=`ピック ${nd.length}品`;s2.textContent=`合計 ${nd.reduce((s,i)=>s+(i.cs||0),0)}ケース`}
+ if(view===9){listEl.innerHTML=gH();return}
  if(view===7){listEl.innerHTML=`<div class="add" style="margin-top:0"><b style="font-size:14px">区分の一括変更</b><div style="font-size:12px;color:var(--sub);margin:4px 0">売場巡回の一覧で商品にチェックを付けて、区分と売り場をまとめて変更します。終わったら、画面下のバーの「終了」を押します。</div><button class="pri" onclick="startBulk()">一括変更を始める</button></div>`;return}
  if(view===6){phb.textContent=phOn?"← 指数の一覧に戻る":"📋 投稿履歴("+posts.length+"件)";if(phOn){listEl.innerHTML=phH();return}cr.value=cfg.rate;cd.value=cfg.rd;const seen={};
   const L=items.filter(i=>!i.ar).filter(i=>pxAny(i)&&(!pxE||i.pxn==null)&&(!wdE||wdOld(i))&&(cat==="すべて"||(i.a||"未設定")===cat)&&(!q||(i.n+i.mk+i.jan+i.cj+i.sr).toLowerCase().includes(q))).filter(i=>{if(i.g){if(seen[i.g])return false;seen[i.g]=1}return true});
@@ -357,6 +358,38 @@ const TN=["システム在庫確認","要発注","在庫数修正","その他"],
 const hasT=(id,t)=>tasks.some(x=>x.iid===id&&x.t===t&&!x.done);
 function togT(id,t){const k=tasks.findIndex(x=>x.iid===id&&x.t===t&&!x.done);if(k>=0)tasks.splice(k,1);else tasks.push({id:Date.now(),iid:id,t,x:"",done:false,d:today()});save();render()}
 let lastTk={c:"",t:0},tkMsg="";
+
+const gNid=()=>Date.now()+Math.floor(Math.random()*1e6);
+const gOf=id=>groups.find(g=>g.id===id);
+const gPill="padding:5px 14px;font-size:12px;border-radius:999px;text-decoration:none;border:1px solid var(--bd);color:var(--tx)";
+function gNew(){const n=gnIn.value.trim();if(!n)return;const g={id:gNid(),n,ids:[],ck:{},o:true};groups.unshift(g);gTarget=g.id;gMsg="";save();render()}
+function gTog(id){const g=gOf(id);if(!g)return;g.o=!g.o;gTarget=id;save();render()}
+function gRen(id){const g=gOf(id);if(!g)return;const n=prompt("グループ名",g.n);if(n&&n.trim()){g.n=n.trim();save();render()}}
+function gDel(id){const g=gOf(id);if(g&&confirm("グループ「"+g.n+"」を削除します。商品自体は消えません。")){groups=groups.filter(x=>x.id!==id);save();render()}}
+function gCk(id,iid){const g=gOf(id);g.ck[iid]=!g.ck[iid];save();render()}
+function gRm(id,iid){const g=gOf(id);g.ids=g.ids.filter(x=>x!==iid);delete g.ck[iid];save();render()}
+function gCkReset(id){const g=gOf(id);g.ck={};save();render()}
+function gPn(k){gP[k]=!gP[k];render()}
+function gHelpT(){const e=document.getElementById("gHelp");if(e)e.style.display=e.style.display==="none"?"block":"none"}
+function gAddIt(id,iid){const g=gOf(id),it=items.find(i=>i.id===iid);if(!g||!it)return "";
+ if(g.ids.some(x=>{const y=items.find(z=>z.id===x);return x===iid||(y&&it.g&&y.g===it.g)}))return "すでにあります: "+it.n;
+ g.ids.unshift(iid);save();try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}return "追加: "+it.n}
+function gScan(raw){const g=gOf(gTarget)||groups.find(x=>x.o)||groups[0];if(!g){gMsg="先にグループを作ってください";gMsgId=0;if(scanning&&scanT==="grp")sm.textContent=gMsg;if(view===9)render();return}
+ const c=normJ(raw);if(!c)return;const now=Date.now();if(c===lastG.c&&now-lastG.t<2000){lastG.t=now;return}lastG={c,t:now};arChk(c);let m;
+ if(c.length>13||!ckd(c))m="読み取りミスの可能性があります: "+c;
+ else{const ms=items.filter(i=>!i.ar&&hasJ(i,c));m=ms.length?gAddIt(g.id,ms[0].id):"未登録のJANです: "+c}
+ gMsg=m;gMsgId=g.id;if(scanning&&scanT==="grp")sm.textContent=g.n+": "+m;if(view===9)render()}
+function gCam(id){gTarget=id;openScan("grp")}
+function gFind(v){const w=String(v||"").toLowerCase().split(/\s+/).filter(Boolean);if(!w.length)return [];const seen={};return items.filter(i=>!i.ar).filter(i=>{const t=(i.n+" "+i.mk+" "+i.sr+" "+i.jan).toLowerCase();if(!w.every(x=>t.includes(x)))return false;const k=i.g||("i"+i.id);if(seen[k])return false;seen[k]=1;return true}).slice(0,8)}
+function gSug(id,v){gTarget=id;const e=document.getElementById("gs"+id);if(!e)return;e.innerHTML=/^[\d\s-]{6,}$/.test(v)?"":gFind(v).map(i=>`<button class="sec" style="display:block;width:100%;text-align:left;text-decoration:none;border:1px solid var(--bd);border-radius:10px;margin:4px 0;padding:8px 10px;color:var(--tx);font-size:13px" onclick="gPick(${id},${i.id})">${esc(i.n)}<span style="color:var(--sub);font-size:11px"> ・ ${esc(i.mk||"")} ${esc(i.a||"未設定")}</span></button>`).join("")}
+function gPick(id,iid){gTarget=id;gMsg=gAddIt(id,iid);gMsgId=id;render()}
+function gEnter(id,v){gTarget=id;v=String(v||"").trim();if(!v)return;if(/^[\d\s-]{8,}$/.test(v)){gScan(v);return}const r=gFind(v);if(r.length){gPick(id,r[0].id)}}
+function gH(){
+ const row=(g,id)=>{const it=items.find(i=>i.id===id),ck=!!g.ck[id],k=g.id+"_"+id,p=!!gP[k];
+  return `<div class="item ${ck?"done":"need"}" style="margin:6px 0"><div class="nm" style="font-size:15px">${it?esc(it.n):"(削除済み商品)"}</div>${it?`<div class="loc">${esc(it.mk||"メーカー未設定")} ・ ${esc(it.a||"未設定")}${it.sh?" "+shL(it.sh):""}</div>`:""}<div class="st sm" style="margin-top:6px">${it?`<button class="odb ${p?"on":""}" onclick="gPn('${k}')">📝</button>`:""}<button class="${ck?"done on":""}" onclick="gCk(${g.id},${id})">${ck?"✔ 確認済":"確認"}</button><button onclick="gRm(${g.id},${id})">✕</button></div>${p&&it?`<div style="margin-top:6px;padding:8px;border:1px dashed #1c7ed6;border-radius:8px">${ovBody(it,true)}</div>`:""}</div>`};
+ const card=g=>{const n=g.ids.length,c=g.ids.filter(x=>g.ck[x]).length;
+  return `<div class="add" style="margin-top:10px"><div class="row" style="align-items:center;cursor:pointer" onclick="gTog(${g.id})"><b style="font-size:15px;flex:1">${esc(g.n)} <span style="font-weight:400;color:var(--sub);font-size:12px">確認 ${c}/${n}</span></b><span style="font-size:13px;color:var(--sub)">${g.o?"▲":"▼"}</span></div>`+(g.o?`<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:8px"><input id="gq${g.id}" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" placeholder="商品名・JANで追加" oninput="gSug(${g.id},this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();gEnter(${g.id},this.value)}"><button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="gCam(${g.id})">📷 カメラでスキャン</button></div><div id="gs${g.id}"></div>${gMsgId===g.id&&gMsg?`<div class="loc" style="margin:6px 0">${esc(gMsg)}</div>`:""}${g.ids.map(id=>row(g,id)).join("")||`<div class="loc" style="margin-top:8px">商品がまだありません</div>`}<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="sec" style="${gPill}" onclick="gCkReset(${g.id})">確認をリセット</button><button class="sec" style="${gPill}" onclick="gRen(${g.id})">名前変更</button><button class="sec" style="${gPill};color:var(--out)" onclick="gDel(${g.id})">削除</button></div>`:"")+`</div>`};
+ return `<div class="add" style="margin-top:0"><div class="row" style="margin:0"><b style="font-size:14px">グループを作る</b><button class="sec" style="border:1px solid var(--bd);border-radius:50%;width:30px;height:30px;padding:0;text-decoration:none" onclick="gHelpT()">？</button></div><div id="gHelp" style="display:none;font-size:12px;color:var(--sub);margin:4px 0">ちょっとしたリストを自由に作れます(例: クリスマスのコーラ発注確認)。いくつでも作れます。商品はバーコードか商品名で追加します。商品ごとに📝で発注などの入力ができ、「確認」で済みの印を付けられます。</div><div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px"><input id="gnIn" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" placeholder="グループ名" onkeydown="if(event.key==='Enter'){event.preventDefault();gNew()}"><button class="pri" style="margin:0;font-size:14px;padding:12px 4px" onclick="gNew()">＋ 作成</button></div></div>`+(groups.length?groups.map(card).join(""):`<div class="empty">グループはまだありません</div>`)}
 function togTQ(){tHelp.style.display=tHelp.style.display==="none"?"block":"none"}
 const tkTy=()=>cfg.tkt===1?1:0;
 function tSelH(){const on=tkTy();return `<span class="loc" style="margin:0">追加する種類:</span>`+[[0,"在庫"],[1,"要発注"]].map(a=>`<button class="sec" style="padding:4px 14px;font-size:13px;border-radius:999px;text-decoration:none;border:1px solid var(--bd);${on===a[0]?"background:#1c7ed6;color:#fff;border-color:#1c7ed6":""}" onclick="setTkTy(${a[0]})">${on===a[0]?"✔ ":""}${a[1]}</button>`).join("")}
@@ -539,7 +572,7 @@ async function rsBk(){const t=bk.value.replace(/[“”]/g,'"').trim();let j,d;
  }catch(e){alert("テキストを読み取れませんでした。\n先頭: "+t.slice(0,10)+" / 末尾: "+t.slice(-6)+" / 長さ: "+t.length+"文字\n原因: "+(e&&e.message||e));return}
  if(!d||d.app!=="hojuu"||!Array.isArray(d.items)){alert("このアプリのバックアップではありません。");return}
  if(!confirm(d.items.length+"件の商品で現在のデータを置き換えます。よろしいですか?"))return;
- items=d.items.map(norm);if(Array.isArray(d.areas))areas=d.areas;memos=Array.isArray(d.memos)?d.memos:[];tasks=Array.isArray(d.tasks)?d.tasks:[];jstock=Array.isArray(d.jstock)?d.jstock.map(String):[];posts=Array.isArray(d.posts)?d.posts:[];cfg=Object.assign({rate:65,rd:"round"},d.cfg||{});
+ items=d.items.map(norm);if(Array.isArray(d.areas))areas=d.areas;memos=Array.isArray(d.memos)?d.memos:[];tasks=Array.isArray(d.tasks)?d.tasks:[];groups=Array.isArray(d.groups)?d.groups:[];jstock=Array.isArray(d.jstock)?d.jstock.map(String):[];posts=Array.isArray(d.posts)?d.posts:[];cfg=Object.assign({rate:65,rd:"round"},d.cfg||{});
  items.forEach(i=>{if(i.jan)i.jan=normJ(i.jan)});cat="すべて";save();render();bk.value="";alert("復元しました(商品 "+items.length+"件)。")}
 const HUE=[210,25,140,330,50,180,270,0];
 let dupFrom=null;const ng=i=>i.g?items.filter(x=>x.g===i.g).length:1;
@@ -738,11 +771,11 @@ async function openScan(t){scanT=t;ov.style.display="flex";pkq.style.display="no
  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}});vid.srcObject=stream;await vid.play()}catch(e){sm.textContent="カメラを使えませんでした。バーコードの数字を手入力してください。";return}
  scanning=true;sm.textContent="バーコードを画面に映してください";
  if("BarcodeDetector" in window){const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});
-  const loop=async()=>{if(!scanning)return;try{const r=await det.detect(vid);if(r.length){got(r[0].rawValue);if(scanT!=="stock"&&scanT!=="pick"&&scanT!=="task")return}}catch(e){}setTimeout(loop,200)};loop()}
+  const loop=async()=>{if(!scanning)return;try{const r=await det.detect(vid);if(r.length){got(r[0].rawValue);if(scanT!=="stock"&&scanT!=="pick"&&scanT!=="task"&&scanT!=="grp")return}}catch(e){}setTimeout(loop,200)};loop()}
  else if(window.ZXing){try{zr=new ZXing.BrowserMultiFormatReader();zr.decodeFromVideoElement(vid,r=>{if(r&&scanning)got(r.getText())})}catch(e){sm.textContent="スキャンに失敗しました。手入力してください。"}}
  else sm.textContent="この端末ではスキャンできません。手入力してください。"}
 function closeScan(){scanning=false;try{zr&&zr.reset()}catch(e){}zr=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}ov.style.display="none";pkq.style.display="none"}
-function got(code){const t=scanT;if(t==="task"||(view===4&&t==="search")){tAdd(code);return}if(t==="pick"||(view===2&&t==="search")){pAdd(code);return}if(t==="stock"||(view===5&&t==="search")){jAdd(code);return}if(scanning){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}closeScan();
+function got(code){const t=scanT;if(t==="grp"||(view===9&&t==="search")){gScan(code);return}if(t==="task"||(view===4&&t==="search")){tAdd(code);return}if(t==="pick"||(view===2&&t==="search")){pAdd(code);return}if(t==="stock"||(view===5&&t==="search")){jAdd(code);return}if(scanning){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}closeScan();
  if(t==="form"){fJan.value=code;return}
  if(t==="formc"){fCj.value=code;return}
  if(view===8){q=normJ(code);qin.value=q;render();return}
@@ -752,12 +785,12 @@ function got(code){const t=scanT;if(t==="task"||(view===4&&t==="search")){tAdd(c
   if(confirm("「"+f.n+"」は「"+ar+"」に登録されています。\n「"+cat+"」にも追加展開しますか?\n(キャンセルすると、その商品を表示します)")){q="";qin.value="";edit(f.id);dupPlace();if(cat!=="未設定")fA.value=cat;return}}
  if(f){const ms=ms0;q="";qin.value="";mfv="";if(cat!=="すべて"&&!ms.some(i=>(i.a||"未設定")===cat))cat="すべて";ms.forEach(i=>{xo[i.id]=true});hlIds=ms.map(i=>i.id);if(view)tab(0);else render();jumpHl()}
  else if(confirm("未登録のバーコードです("+code+")。"+(cat!=="すべて"?"「"+cat+"」に":"")+"商品として登録しますか?")){clearForm();fJan.value=code;if(cat!=="すべて"&&cat!=="未設定")fA.value=cat;openForm();fN.focus()}}
-function makeBackup(){const t=JSON.stringify({app:"hojuu",date:new Date().toLocaleString("ja-JP"),areas,items,memos,tasks,jstock});bk.value=t;bk.select();let ok=false;try{navigator.clipboard.writeText(t);ok=true}catch(e){}
+function makeBackup(){const t=JSON.stringify({app:"hojuu",date:new Date().toLocaleString("ja-JP"),areas,items,memos,tasks,groups,jstock});bk.value=t;bk.select();let ok=false;try{navigator.clipboard.writeText(t);ok=true}catch(e){}
  mb.textContent=ok?"コピーしました ✓ メモに貼り付けて保管":"下のテキストを長押ししてコピーしてください";setTimeout(()=>mb.textContent="バックアップ作成",3000)}
 function restoreBackup(){let d;try{d=JSON.parse(bk.value.trim())}catch(e){alert("テキストを読み取れませんでした。バックアップ全体を貼り付けてください。");return}
  if(!d||d.app!=="hojuu"||!Array.isArray(d.items)){alert("このアプリのバックアップではありません。");return}
  if(!confirm(d.items.length+"件の商品で現在のデータを置き換えます。よろしいですか?"))return;
- items=d.items.map(norm);if(Array.isArray(d.areas))areas=d.areas;memos=Array.isArray(d.memos)?d.memos:[];tasks=Array.isArray(d.tasks)?d.tasks:[];jstock=Array.isArray(d.jstock)?d.jstock.map(String):[];cat="すべて";save();render();bk.value="";alert("復元しました。")}
+ items=d.items.map(norm);if(Array.isArray(d.areas))areas=d.areas;memos=Array.isArray(d.memos)?d.memos:[];tasks=Array.isArray(d.tasks)?d.tasks:[];groups=Array.isArray(d.groups)?d.groups:[];jstock=Array.isArray(d.jstock)?d.jstock.map(String):[];cat="すべて";save();render();bk.value="";alert("復元しました。")}
 relink();odSweep();rdChk();render();wlOn();
 setInterval(()=>{if(odSweep())render()},60000);
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
