@@ -118,7 +118,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <div class="sum" id="sumw" style="display:none"><span id="s1"></span><span id="s2"></span></div>
 <div class="srch" style="display:none"><span class="qw"><input id="qin" placeholder="商品名・メーカー・バーコード検索" oninput="ovFz=null;q=this.value.trim().toLowerCase();render()" onkeydown="if(event.key==='Enter'&&/^\d{8,14}$/.test(this.value.trim())){scanT='search';got(this.value.trim())}"><button id="qx" class="qx" onclick="clearQ()" aria-label="検索語を消す">×</button></span><button class="ib" onclick="openScan('search')">📷</button></div>
 <div id="frw" style="display:none;margin:-2px 0 8px"><button class="sec" onclick="resetF()" style="color:var(--ac)">絞り込みをすべてリセット(検索・売り場・メーカー)</button></div>
-<div id="stk"><div class="tabs"><button id="t0" class="on" onclick="tab(0)">売場巡回</button><button id="t2" onclick="tab(2)">倉庫ピック</button><button id="t4" onclick="tab(4)">タスク</button><button id="t9" onclick="tab(9)">グループ</button><button id="t10" onclick="tab(10)">値札</button><button id="t5" onclick="tab(5)">スキャン</button><button id="t6" onclick="tab(6)">指数</button><button id="t8" onclick="tab(8)">在庫過多</button><button id="t7" onclick="tab(7)">ツール</button><button id="t3" onclick="tab(3)">メモ</button></div>
+<div id="stk"><div id="wsB" style="display:none;margin:0 0 6px;padding:5px 10px;border-radius:8px;background:#fff3bf;color:#5c3d00;font-size:13px;font-weight:700"></div><div class="tabs"><button id="t0" class="on" onclick="tab(0)">売場巡回</button><button id="t2" onclick="tab(2)">倉庫ピック</button><button id="t4" onclick="tab(4)">タスク</button><button id="t9" onclick="tab(9)">グループ</button><button id="t10" onclick="tab(10)">値札</button><button id="t5" onclick="tab(5)">スキャン</button><button id="t6" onclick="tab(6)">指数</button><button id="t8" onclick="tab(8)">在庫過多</button><button id="t7" onclick="tab(7)">ツール</button><button id="t3" onclick="tab(3)">メモ</button></div>
 <div class="chips" id="chips"></div><div class="chips" id="sfl" style="display:none"></div></div>
 <button class="pri g" id="bkT" style="margin:0 0 8px;display:none" onclick="togBulk()">区分を一括変更</button>
 <div class="add" id="sForm" style="display:none;margin:0 0 10px">
@@ -216,7 +216,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 </div>
 <div id="ov1" style="display:none;position:fixed;inset:0;z-index:999;background:var(--bg);overflow:auto;padding:12px calc(12px + env(safe-area-inset-right)) 24px calc(12px + env(safe-area-inset-left))"></div>
 <div id="bd" onclick="closeForm()"></div><div id="mbd" onclick="mnuClose()"></div>
-<div id="mnu"><div class="row"><h1 style="margin:0">🥤 飲料補充チェック</h1><button class="sec" onclick="mnuClose()">閉じる ✕</button></div><div class="mrow"><span class="loc">表示サイズ</span><button class="sec" id="zb" onclick="cycleZ()"></button></div><div class="mrow"><span class="loc">シリーズ名を薄く表示</span><button class="sec" id="srnB" onclick="togSrn()"></button></div><div class="mrow"><span class="loc">画面を消さない</span><button class="sec" id="wlB" onclick="togWl()"></button></div><div class="mrow"><select id="gm" onchange="if(view===2)pm=this.value;else gmode=this.value;render()"><option value="shelf">表示: 売り場・区分順</option><option value="maker">表示: メーカー別</option><option value="pold">表示: 指数投稿が古い順</option></select></div><div class="mrow"><select id="mf" onchange="mfv=this.value;if(view===3&&!editM)mMk.value=mfv;render()"></select></div></div>
+<div id="mnu"><div class="row"><h1 style="margin:0">🥤 飲料補充チェック</h1><button class="sec" onclick="mnuClose()">閉じる ✕</button></div><div class="mrow"><span class="loc">リスト</span><select id="wsS" onchange="wsGo(this.value)"></select></div><div class="mrow"><button class="sec" onclick="wsNew()">＋ 新しいリスト</button><button class="sec" onclick="wsRen()">名前変更</button><button class="sec" onclick="wsDel()">削除</button></div><div class="mrow"><span class="loc">表示サイズ</span><button class="sec" id="zb" onclick="cycleZ()"></button></div><div class="mrow"><span class="loc">シリーズ名を薄く表示</span><button class="sec" id="srnB" onclick="togSrn()"></button></div><div class="mrow"><span class="loc">画面を消さない</span><button class="sec" id="wlB" onclick="togWl()"></button></div><div class="mrow"><select id="gm" onchange="if(view===2)pm=this.value;else gmode=this.value;render()"><option value="shelf">表示: 売り場・区分順</option><option value="maker">表示: メーカー別</option><option value="pold">表示: 指数投稿が古い順</option></select></div><div class="mrow"><select id="mf" onchange="mfv=this.value;if(view===3&&!editM)mMk.value=mfv;render()"></select></div></div>
 <div id="fbar"><button id="mnBtn" onclick="mnuToggle()" aria-label="メニュー">≡</button><button id="scBtn" onclick="scQuick()" aria-label="カメラでスキャン">📷</button><button id="srBtn" onclick="srOpen()" aria-label="検索">🔍</button><button id="topBtn" onclick="window.scrollTo({top:0,behavior:'instant'})">▲</button><button id="fab" onclick="clearForm();openForm()">＋</button></div><div id="sbar"><input id="sin2" type="search" placeholder="商品名・メーカー・バーコード検索" enterkeyhint="search" oninput="srIn(this.value)" onkeydown="if(event.key==='Enter'){const v=this.value.trim();if(/^\d{8,14}$/.test(v)){scanT='search';got(v)}this.blur()}"><button class="sec" onclick="srClr()">クリア</button><button class="sec" onclick="srClose()">閉じる</button></div>
 <div id="bb"><div class="row"><b id="bn" style="font-size:13px">0件選択</b><span><button class="sec" onclick="bAll()">表示中をすべて選択</button><button class="sec" onclick="bNone()">解除</button><button class="sec" onclick="togBulk()">終了</button></span></div>
 <div class="bbr"><select id="bA" onchange="shFill2()"></select><input id="bS" list="shs2" placeholder="新しい区分" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();bApply()}"></div>
@@ -227,13 +227,15 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <div id="ov"><video id="vid" playsinline muted></video><div id="sm"></div><div id="pkq"></div><button class="pri g" style="max-width:300px" onclick="closeScan()">閉じる</button></div>
 
 <script>
-const KEY="hojuu-v2",OLD="hojuu-v1";
+const WSK="hojuu-ws";let WS={list:[{id:"main",n:"飲料"}],cur:"main"};
+try{const w=JSON.parse(localStorage.getItem(WSK)||"null");if(w&&Array.isArray(w.list)&&w.list.length){WS=w;if(!WS.list.some(x=>x.id==="main"))WS.list.unshift({id:"main",n:"飲料"});if(!WS.list.some(x=>x.id===WS.cur))WS.cur="main"}}catch(e){}
+const WID=WS.cur,KEY=WID==="main"?"hojuu-v2":"hojuu-v2-"+WID,TGK=WID==="main"?"hojuu-tags":"hojuu-tags-"+WID,OLD="hojuu-v1",WN=(WS.list.find(x=>x.id===WID)||{n:"飲料"}).n;
 const DA=["冷ケース","2L常温","アイスコーヒー･野菜ジュース","エンド棚","常温水","ゼリー"];
 let sf={need:false,ov:false,stk:false,od:false,fl:false,nu:false},pxE=false,ovE=false,wdE=false,nuE=false,ssOld=false;
 let items=[],areas=DA.slice(),memos=[],tasks=[],groups=[],gTarget=0,gMsg="",gMsgId=0,gP={},gBc={},gPk={},lastG={c:"",t:0},jstock=[],posts=[],cfg={rate:65,rd:"round",ovr:50},mfv="",editM=null,cat="すべて",view=0,gmode="shelf",q="",editId=null,cl=[],scanT="",scanning=false,stream=null,zr=null;
 const norm=(x,i)=>({id:x.id||Date.now()+i,n:String(x.n||""),mk:String(x.mk||""),jan:String(x.jan||""),pk:Number(x.pk)||0,sr:String(x.sr||""),g:String(x.g||""),dav:x.dav!==undefined&&x.dav!==null&&x.dav!==""&&+x.dav>=0?+x.dav:null,dm:x.dm==="d"?"d":"w",wsv:x.wsv!==undefined&&x.wsv!==null&&x.wsv!==""?+x.wsv:(()=>{const k=Object.keys(x.ws||{}).sort().pop();return k?+x.ws[k]:null})(),pxn:x.pxn!==undefined&&x.pxn!==null&&x.pxn!==""?+x.pxn:null,pf:!!x.pf,pd:!!x.pd,px:!!x.px,wd:String(x.wd||""),ss:x.ss!==undefined&&x.ss!==null&&x.ss!==""?+x.ss:null,ssd:String(x.ssd||""),ct:!!x.ct,ar:!!x.ar,nu:!!x.nu,ssm:String(x.ssm||""),od:Array.isArray(x.od)?x.od.filter(e=>e&&e.d&&+e.q>0).map(e=>({d:String(e.d),c:+e.c||0,q:+e.q})):[],cj:String(x.cj||""),rdc:String(x.rdc||""),fl:!!x.fl,fc:x.fc!==undefined&&x.fc!==null&&x.fc!==""?+x.fc:null,ov:!!x.ov,rc:x.rc!==undefined&&x.rc!==null&&x.rc!==""?+x.rc:null,rb:x.rb!==undefined&&x.rb!==null&&x.rb!==""?+x.rb:null,rd:String(x.rd||""),dv:x.dv!==undefined&&x.dv!==null&&x.dv!==""?+x.dv:null,dvd:String(x.dvd||""),a:String(x.a||""),sh:String(x.sh||""),s:x.s==="need"?"need":"",cs:Number(x.cs)||0,m:String(x.m||""),ph:String(x.ph||"")});
 const sample=[["伊右衛門 600ml","サントリー","冷ケース","2"],["綾鷹 525ml","コカ・コーラ","冷ケース","2"],["午後の紅茶 500ml","キリン","冷ケース","3"],["サントリー天然水 2L","サントリー","2L常温",""],["いろはす 555ml","コカ・コーラ","常温水",""],["BOSS 無糖 1L","サントリー","アイスコーヒー･野菜ジュース",""]].map((a,i)=>norm({id:i+1,n:a[0],mk:a[1],a:a[2],sh:a[3]},i));
-try{let r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);items=d.items.map(norm);areas=d.areas||areas;memos=d.memos||[];tasks=d.tasks||[];groups=Array.isArray(d.groups)?d.groups:[];jstock=d.jstock||[];posts=Array.isArray(d.posts)?d.posts:[];cfg=Object.assign(cfg,d.cfg||{})}else{r=localStorage.getItem(OLD);items=r?JSON.parse(r).map(norm):sample}}catch(e){items=sample}
+try{let r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);items=d.items.map(norm);areas=d.areas||areas;memos=d.memos||[];tasks=d.tasks||[];groups=Array.isArray(d.groups)?d.groups:[];jstock=d.jstock||[];posts=Array.isArray(d.posts)?d.posts:[];cfg=Object.assign(cfg,d.cfg||{})}else if(WID!=="main"){items=[];areas=[]}else{r=localStorage.getItem(OLD);items=r?JSON.parse(r).map(norm):sample}}catch(e){items=WID==="main"?sample:[]}
 function save(){items.forEach(i=>{if(i.s!=="need"&&i.pd)i.pd=false});try{localStorage.setItem(KEY,JSON.stringify({items,areas,memos,tasks,groups,jstock,posts,cfg}))}catch(e){}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ORD={need:0,"":1,out:2,done:3};
@@ -344,8 +346,8 @@ if(view===2)pkRecent()}
 
 /* ===== 値札(試験) ===== */
 let tgs=[],tgCur=null,tgBc={},tgMsg="";
-try{tgs=JSON.parse(localStorage.getItem("hojuu-tags")||"[]")}catch(e){tgs=[]}
-function tgSave(){try{localStorage.setItem("hojuu-tags",JSON.stringify(tgs))}catch(e){tgMsg="保存容量がいっぱいです。古い値札を削除してください";if(view===10)render()}}
+try{tgs=JSON.parse(localStorage.getItem(TGK)||"[]")}catch(e){tgs=[]}
+function tgSave(){try{localStorage.setItem(TGK,JSON.stringify(tgs))}catch(e){tgMsg="保存容量がいっぱいです。古い値札を削除してください";if(view===10)render()}}
 function tgDraw(){const e=document.getElementById("tgDv");if(e&&view===10)e.innerHTML=tgD()}
 function tgChips(a,f){return a.length?`<div class="tgch">${a.map(v=>`<button onclick="${f}(this.textContent)">${esc(v)}</button>`).join("")}</div>`:""}
 function tgIt(j){j=normJ(j||"");return j?items.find(i=>!i.ar&&hasJ(i,j)):null}
@@ -703,7 +705,13 @@ function dupPlace(){if(!editId)return;dupFrom=editId;editId=null;ft.textContent=
 
 function topPos(){const on=bulk&&view===0;fbar.style.bottom=on?(bb.offsetHeight+(parseFloat(bb.style.bottom)||0))+"px":"";if(mnu.style.display==="block")mnuPos()}
 function mnuPos(){mnu.style.bottom=(fbar.offsetHeight+(parseFloat(fbar.style.bottom)||0))+"px"}
-function mnuToggle(){const o=mnu.style.display==="block";if(o){mnuClose();return}mnu.style.display=mbd.style.display="block";mnuPos()}
+function wsFill(){const e=document.getElementById("wsS");if(e){e.innerHTML=WS.list.map(w=>`<option value="${esc(w.id)}">${esc(w.n)}${w.id==="main"?"(元のリスト)":""}</option>`).join("");e.value=WID}const b=document.getElementById("wsB");if(b){b.style.display=WID==="main"?"none":"block";b.textContent="📦 リスト: "+WN+"(飲料とは別のリストです。≡メニューで切り替え)"}try{if(WID!=="main")document.title=WN+" - 補充チェック"}catch(e){}}
+function wsPut(){try{localStorage.setItem(WSK,JSON.stringify(WS))}catch(e){}}
+function wsGo(id){if(id===WID)return;save();tgSave();WS.cur=id;wsPut();location.reload()}
+function wsNew(){const n=(prompt("新しいリストの名前(例: カップ麺)")||"").trim();if(!n)return;if(WS.list.some(w=>w.n===n)){alert("同じ名前のリストがあります");return}const id="w"+Date.now();save();WS.list.push({id,n});wsGo(id)}
+function wsRen(){const w=WS.list.find(x=>x.id===WID);if(!w||WID==="main"){alert("元のリスト(飲料)の名前は変えられません");return}const n=(prompt("リストの名前",w.n)||"").trim();if(!n)return;w.n=n;wsPut();location.reload()}
+function wsDel(){const w=WS.list.find(x=>x.id===WID);if(!w||WID==="main"){alert("削除するリストを開いてから押してください(元のリスト(飲料)は削除できません)");return}if(!confirm("リスト「"+w.n+"」と、その中の商品・タスク・値札をすべて削除します。よろしいですか?"))return;try{localStorage.removeItem(KEY);localStorage.removeItem(TGK)}catch(e){}WS.list=WS.list.filter(x=>x.id!==WID);WS.cur="main";wsPut();location.reload()}
+function mnuToggle(){wsFill();const o=mnu.style.display==="block";if(o){mnuClose();return}mnu.style.display=mbd.style.display="block";mnuPos()}
 function mnuClose(){mnu.style.display=mbd.style.display="none"}
 let hlIds=[];
 let wl=null;
@@ -933,7 +941,7 @@ function restoreBackup(){let d;try{d=JSON.parse(bk.value.trim())}catch(e){alert(
  if(!d||d.app!=="hojuu"||!Array.isArray(d.items)){alert("このアプリのバックアップではありません。");return}
  if(!confirm(d.items.length+"件の商品で現在のデータを置き換えます。よろしいですか?"))return;
  items=bkNorm(d.items);if(Array.isArray(d.areas))areas=d.areas;memos=Array.isArray(d.memos)?d.memos:[];tasks=Array.isArray(d.tasks)?d.tasks:[];groups=Array.isArray(d.groups)?d.groups:[];jstock=Array.isArray(d.jstock)?d.jstock.map(String):[];cat="すべて";save();render();bk.value="";alert("復元しました。")}
-relink();odSweep();rdChk();render();wlOn();
+wsFill();relink();odSweep();rdChk();render();wlOn();
 setInterval(()=>{if(odSweep())render()},60000);
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 </script>
