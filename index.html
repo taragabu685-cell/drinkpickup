@@ -91,6 +91,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 .gh.ca{background:hsl(var(--h) 70% 50% / var(--a,.16));border-radius:999px;padding:3px 16px;line-height:1.25;align-items:center;color:var(--tx);margin:12px 0 6px}.gh.ca .sec{padding:2px 6px}
 .pk.sx{border-left-color:var(--ac)}.pk.sx.d{border-left-color:var(--done)}.sin{width:70px;padding:8px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);text-align:right}.sres{min-width:54px;text-align:center;line-height:1.1}.sres b{font-size:20px;color:var(--ac)}.sres small{display:block;font-size:10px;color:var(--sub)}
 .odw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:8px}.odt{border-collapse:collapse;font-size:13px}.odt td,.odt th{border:1px solid var(--bd);text-align:center;padding:2px 0;min-width:64px}.odt th{position:sticky;left:0;background:var(--card);z-index:1;font-weight:400;color:var(--sub);font-size:11px;padding:2px 6px;white-space:nowrap;min-width:0}.odt td.t{background:#e7f5ff}.odt td.p{background:#f1f3f5}.odt td.ex{min-width:44px;color:var(--ac);font-size:12px;cursor:pointer}.odt input{width:58px;box-sizing:border-box;margin:0;padding:6px 2px;text-align:center;font-size:15px;border:0;background:transparent;color:var(--tx)}.odt .w0{color:#e03131}.odt .w6{color:#1c7ed6}.odt .cs{font-size:10px;color:var(--sub)}
+.tgc{display:flex;gap:8px;align-items:flex-start}.tgc img{width:84px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);flex:none}.tgc .tf{flex:1;min-width:0}.tgc input{width:100%;box-sizing:border-box;margin:3px 0}.tgch{display:flex;flex-wrap:wrap;gap:4px;margin:2px 0}.tgch button{border:1px solid var(--bd);border-radius:999px;background:var(--card);color:var(--tx);font-size:12px;padding:2px 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sxg{display:flex;align-items:center;gap:6px;margin-top:6px;flex-wrap:wrap}.sxg label{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--sub)}.sxg .sin{width:72px}.sxc .loc{margin:2px 0}
 .sxg label.fcl{font-size:11px}.sxg label.fcl .sin{width:50px;padding:4px 6px;font-size:12px}
 .sxg label.pkl{font-size:10px;opacity:.55;margin-left:auto;order:99}.sxg label.pkl .sin{width:46px;padding:2px 4px;font-size:11px;border:1px dashed var(--bd);background:transparent;color:var(--sub)}
@@ -117,7 +118,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <div class="sum" id="sumw" style="display:none"><span id="s1"></span><span id="s2"></span></div>
 <div class="srch" style="display:none"><span class="qw"><input id="qin" placeholder="商品名・メーカー・バーコード検索" oninput="ovFz=null;q=this.value.trim().toLowerCase();render()" onkeydown="if(event.key==='Enter'&&/^\d{8,14}$/.test(this.value.trim())){scanT='search';got(this.value.trim())}"><button id="qx" class="qx" onclick="clearQ()" aria-label="検索語を消す">×</button></span><button class="ib" onclick="openScan('search')">📷</button></div>
 <div id="frw" style="display:none;margin:-2px 0 8px"><button class="sec" onclick="resetF()" style="color:var(--ac)">絞り込みをすべてリセット(検索・売り場・メーカー)</button></div>
-<div id="stk"><div class="tabs"><button id="t0" class="on" onclick="tab(0)">売場巡回</button><button id="t2" onclick="tab(2)">倉庫ピック</button><button id="t4" onclick="tab(4)">タスク</button><button id="t9" onclick="tab(9)">グループ</button><button id="t5" onclick="tab(5)">スキャン</button><button id="t6" onclick="tab(6)">指数</button><button id="t8" onclick="tab(8)">在庫過多</button><button id="t7" onclick="tab(7)">ツール</button><button id="t3" onclick="tab(3)">メモ</button></div>
+<div id="stk"><div class="tabs"><button id="t0" class="on" onclick="tab(0)">売場巡回</button><button id="t2" onclick="tab(2)">倉庫ピック</button><button id="t4" onclick="tab(4)">タスク</button><button id="t9" onclick="tab(9)">グループ</button><button id="t10" onclick="tab(10)">値札</button><button id="t5" onclick="tab(5)">スキャン</button><button id="t6" onclick="tab(6)">指数</button><button id="t8" onclick="tab(8)">在庫過多</button><button id="t7" onclick="tab(7)">ツール</button><button id="t3" onclick="tab(3)">メモ</button></div>
 <div class="chips" id="chips"></div><div class="chips" id="sfl" style="display:none"></div></div>
 <button class="pri g" id="bkT" style="margin:0 0 8px;display:none" onclick="togBulk()">区分を一括変更</button>
 <div class="add" id="sForm" style="display:none;margin:0 0 10px">
@@ -159,6 +160,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <button class="pri" id="mSave" onclick="saveMemo()">保存する</button>
 <button class="pri g" id="mCancel" style="display:none" onclick="clearMemo()">編集をやめる</button>
 </div>
+<input type="file" id="tgF" accept="image/*" capture="environment" style="display:none" onchange="tgPick(this)"><input type="file" id="tgG" accept="image/*" style="display:none" onchange="tgPick(this)">
 <div id="list"></div>
 
 <div class="add" id="fm">
@@ -233,7 +235,7 @@ try{let r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);items=d.items.ma
 function save(){items.forEach(i=>{if(i.s!=="need"&&i.pd)i.pd=false});try{localStorage.setItem(KEY,JSON.stringify({items,areas,memos,tasks,groups,jstock,posts,cfg}))}catch(e){}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ORD={need:0,"":1,out:2,done:3};
-function tab(v){if(v===8)ovFz=null;view=v;o1=-1;j1=-1;if(v!==0)bulk=false;t0.className=v?"":"on";t2.className=v===2?"on":"";t3.className=v===3?"on":"";t4.className=v===4?"on":"";t5.className=v===5?"on":"";t6.className=v===6?"on":"";t7.className=v===7?"on":"";t8.className=v===8?"on":"";t9.className=v===9?"on":"";render();try{document.getElementById("t"+v).scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}}
+function tab(v){if(v===8)ovFz=null;view=v;o1=-1;j1=-1;if(v!==0)bulk=false;t0.className=v?"":"on";t2.className=v===2?"on":"";t3.className=v===3?"on":"";t4.className=v===4?"on":"";t5.className=v===5?"on":"";t6.className=v===6?"on":"";t7.className=v===7?"on":"";t8.className=v===8?"on":"";t9.className=v===9?"on":"";t10.className=v===10?"on":"";render();try{document.getElementById("t"+v).scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}}
 function setCat(i){cat=cl[i];ovFz=null;render()}
 function wdL(d){const m=String(d).match(/^(\d{4})-(\d\d)-(\d\d)$/);if(!m)return d;return (+m[1]===new Date().getFullYear()?"":m[1]+"/")+(+m[2])+"/"+(+m[3])}
 function pdate(v){v=hw(String(v||"")).trim();let m=v.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})$/);if(m){const n=new Date();let y=n.getFullYear();if(new Date(y,m[1]-1,m[2])>n)y--;return y+"-"+String(m[1]).padStart(2,"0")+"-"+String(m[2]).padStart(2,"0")}return ""}
@@ -289,6 +291,7 @@ function render(){
  pb.style.width=(ia.length?done/ia.length*100:0)+"%";
  sumw.style.display=view===2?"flex":"none";s1.textContent=`未確認 ${un} ／ 要補充 ${need}`;s2.textContent=`ピック済 ${done}`;if(view===2){const nd=items.filter(i=>i.s==="need");s1.textContent=`ピック ${nd.length}品`;s2.textContent=`合計 ${nd.reduce((s,i)=>s+(i.cs||0),0)}ケース`}
  if(view===9){listEl.innerHTML=gH();return}
+ if(view===10){listEl.innerHTML=tgH();return}
  if(view===7){listEl.innerHTML=`<div class="add" style="margin-top:0"><b style="font-size:14px">区分の一括変更</b><div style="font-size:12px;color:var(--sub);margin:4px 0">売場巡回の一覧で商品にチェックを付けて、区分と売り場をまとめて変更します。終わったら、画面下のバーの「終了」を押します。</div><button class="pri" onclick="startBulk()">一括変更を始める</button></div>`;return}
  if(view===6){phb.textContent=phOn?"← 指数の一覧に戻る":"📋 投稿履歴("+posts.length+"件)";if(phOn){listEl.innerHTML=phH();return}cr.value=cfg.rate;cd.value=cfg.rd;const seen={};
   const L=items.filter(i=>!i.ar).filter(i=>pxAny(i)&&(!pxE||i.pxn==null)&&(!wdE||wdOld(i))&&(cat==="すべて"||(i.a||"未設定")===cat)&&(!q||(i.n+i.mk+i.jan+i.cj+i.sr).toLowerCase().includes(q))).filter(i=>{if(i.g){if(seen[i.g])return false;seen[i.g]=1}return true});
@@ -334,6 +337,57 @@ function render(){
  <div class="st sm" style="grid-template-columns:repeat(3,1fr)"><button class="rp ${rpC(i)} ${i.s?"on":""}" onclick="cycS(${i.id})">${rpL(i)}</button><button class="px ${i.px?"on":""}" onclick="togPxI(${i.id})">⚙️</button><button class="flb ${i.fl?"on":""}" onclick="togFl(${i.id})">チラシ</button><button class="ctb ${i.ct?"on":""}" onclick="togCt(${i.id})">✂️</button>${i.ct?`<button class="ctb" onclick="arIt(${i.id})">格納</button>`:""}<button class="${rdLive(i)?"done on":""}" onclick="togRd(${i.id})">減済み</button><button class="nub ${i.nu?"on":""}" onclick="togNu(${i.id})">数更新</button><button class="odb ${od0[i.id]||odS(i)>0?"on":""}" onclick="togOd0(${i.id})">📝${odS(i)>0?" "+odS(i)+"本":""}</button><button class="ovb ${i.ov?"on":""}" onclick="togOv(${i.id})">⚠️</button><button class="grb ${gIn(i)?"on":""}" onclick="togGp(${i.id})">グループ${gIn(i)?" "+gIn(i):""}</button>${TT.map(t=>`<button class="tb ${hasT(i.id,t[0])?"on":""}" onclick="togT(${i.id},${t[0]})">${t[1]}</button>`).join("")}</div>${(()=>{const t=tasks.find(x=>x.iid===i.id&&x.t===0&&!x.done);return t?`<div style="margin-top:6px;padding:8px;border:1px dashed var(--ac);border-radius:8px"><div class="loc" style="margin:0 0 4px"><b>在庫確認</b></div>${triage(t)}${cntBox(t,i)}<input class="note" placeholder="メモ(例: システム在庫12→実数8)" value="${esc(t.x)}" onchange="noteT(${t.id},this.value)"></div>`:""})()}
  ${i.s==="need"?`<div class="cs"><span>ピック</span><button onclick="adj(${i.id},-1)">−</button><b>${i.cs||0}</b><span>ケース</span><button onclick="adj(${i.id},1)">＋</button>${i.pk?`<span style="color:var(--sub)">＝${(i.cs||0)*i.pk}本</span>`:""}</div>`:""}${gPk[i.id]?gPanel(i):""}${od0[i.id]?`<div style="margin-top:6px;padding:8px;border:1px dashed #1c7ed6;border-radius:8px">${ovMsg&&ovMsg.startsWith(i.n)?`<div class="loc" style="color:var(--out)">${esc(ovMsg)}</div>`:""}${ovBody(i,true)}</div>`:""}${i.jan?`<button class="sec" onclick="tbc(${i.id})">${BCI}</button>`+(bo[i.id]?bcA(i):""):""}</div>`).join("")}).join(""):`<div class="empty">${view===1?"発注が必要な商品はありません":view===2?"補充が必要な商品はありません":"該当する商品がありません"}</div>`;
 if(view===2)pkRecent()}
+
+/* ===== 値札(試験) ===== */
+let tgs=[],tgCur=null,tgBc={},tgMsg="";
+try{tgs=JSON.parse(localStorage.getItem("hojuu-tags")||"[]")}catch(e){tgs=[]}
+function tgSave(){try{localStorage.setItem("hojuu-tags",JSON.stringify(tgs))}catch(e){tgMsg="保存容量がいっぱいです。古い値札を削除してください";if(view===10)render()}}
+function tgDraw(){const e=document.getElementById("tgDv");if(e&&view===10)e.innerHTML=tgD()}
+function tgChips(a,f){return a.length?`<div class="tgch">${a.map(v=>`<button onclick="${f}(this.textContent)">${esc(v)}</button>`).join("")}</div>`:""}
+function tgD(){const c=tgCur;if(!c)return "";return `<div class="item need"><div class="tgc">${c.img?`<img src="${c.img}">`:""}<div class="tf"><div class="loc" style="margin:0">${esc(c.msg||"")}</div>
+ <input placeholder="商品名" value="${esc(c.n)}" oninput="tgCur.n=this.value" id="tgN">${tgChips(c.nc||[],"tgSetN")}
+ <input placeholder="JAN(13桁/8桁)" inputmode="numeric" value="${esc(c.jan)}" oninput="tgCur.jan=this.value" id="tgJ">
+ <input placeholder="売価(円)" inputmode="numeric" value="${esc(c.pr)}" oninput="tgCur.pr=this.value" id="tgP">${tgChips(c.pc||[],"tgSetP")}</div></div>
+ <div class="row" style="margin-top:6px"><button class="sec" onclick="tgCancel()">やめる</button><button class="pri" style="width:auto;padding:8px 16px;margin:0" ${c.busy?"disabled":""} onclick="tgAdd()">${c.busy?"読取り中…":"一覧に追加"}</button></div></div>`}
+function tgSetN(v){tgCur.n=v;const e=document.getElementById("tgN");if(e)e.value=v}
+function tgSetP(v){tgCur.pr=v.replace(/\D/g,"");const e=document.getElementById("tgP");if(e)e.value=tgCur.pr}
+function tgCancel(){tgCur=null;tgDraw()}
+function tgAdd(){const c=tgCur;if(!c)return;let j=normJ(c.jan||"");if(j&&!(j.length===13||j.length===8)){tgMsg="JANは13桁か8桁で入力してください";tgDraw();alert(tgMsg);return}
+ if(!j&&!(c.n||"").trim()&&!(c.pr||"").trim()){alert("読み取れた内容がありません。入力してください。");return}
+ tgs.unshift({id:Date.now(),jan:j,n:(c.n||"").trim(),pr:String(c.pr||"").replace(/\D/g,""),img:c.img||"",d:jst().d});tgSave();tgCur=null;tgMsg="追加しました";render()}
+function tgDel(id){if(!confirm("この値札を一覧から削除しますか?"))return;tgs=tgs.filter(t=>t.id!==id);tgSave();render()}
+function tgClear(){if(!confirm("値札の一覧をすべて削除しますか?"))return;tgs=[];tgSave();render()}
+function tgBt(id){tgBc[id]=!tgBc[id];render()}
+function tgReg(id){const t=tgs.find(x=>x.id===id);if(!t)return;clearForm();fN.value=t.n;fJan.value=t.jan;openForm()}
+function tgFind(id){const t=tgs.find(x=>x.id===id);if(!t||!t.jan)return;q=t.jan;qin.value=q;mfv="";cat="すべて";tab(0)}
+function tgCopy(el){const t=tgs.map(x=>[x.jan,x.n,x.pr].join("\t")).join("\n");cpy(t).then(ok=>{if(el){const o=el.textContent;el.textContent=ok?"コピーしました ✓":"コピーできませんでした";setTimeout(()=>el.textContent=o,2000)}})}
+function tgH(){const reg=t=>t.jan&&items.some(i=>!i.ar&&hasJ(i,t.jan));
+ return `<div class="item"><div class="loc" style="margin:0 0 6px">値札を撮ると、バーコード・商品名・売価を読み取ります(試験機能。文字の読取りは間違えることがあるので、確認してから追加してください)</div><div class="row"><button class="pri" style="margin:0" onclick="tgF.click()">📷 値札を撮る</button><button class="sec" onclick="tgG.click()">🖼 写真から選ぶ</button></div>${tgMsg?`<div class="loc" style="color:#1c7ed6">${esc(tgMsg)}</div>`:""}</div><div id="tgDv">${tgD()}</div>`
+ +(tgs.length?`<div class="gh"><span>撮影した値札 ${tgs.length}件</span><span><button class="sec" onclick="tgCopy(this)">一覧をコピー</button><button class="sec" onclick="tgClear()">すべて削除</button></span></div>`+tgs.map(t=>{const r=reg(t);return `<div class="item ${r?"":"need"}"><div class="tgc">${t.img?`<img src="${t.img}">`:""}<div class="tf"><div class="nm">${esc(t.n||"(商品名なし)")}</div><div class="loc">${t.jan?esc(t.jan):"JANなし"}${t.pr?" ・ "+t.pr+"円":""} ・ ${esc(t.d)}</div><div class="loc" style="color:${r?"#2b8a3e":"#e8590c"}">${r?"✔ アプリに登録済み":"未登録"}</div></div></div><div class="row" style="margin-top:6px;flex-wrap:wrap">${r?`<button class="sec" onclick="tgFind(${t.id})">売場巡回で見る</button>`:`<button class="sec" onclick="tgReg(${t.id})">商品として登録</button>`}${t.jan?`<button class="sec" onclick="tgBt(${t.id})">${BCI}</button>`:""}<button class="sec" onclick="tgDel(${t.id})">削除</button></div>${tgBc[t.id]&&t.jan?bc(t.jan):""}</div>`}).join(""):`<div class="empty">値札はまだありません</div>`)}
+async function tgLoadImg(f){if(window.createImageBitmap){try{return await createImageBitmap(f)}catch(e){}}return await new Promise((res,rej)=>{const im=new Image();im.onload=()=>res(im);im.onerror=rej;im.src=URL.createObjectURL(f)})}
+function tgCv(im,max){const w0=im.width,h0=im.height,k=Math.min(1,max/Math.max(w0,h0)),c=document.createElement("canvas");c.width=Math.round(w0*k);c.height=Math.round(h0*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);return c}
+async function tgBarcode(cv){const ok=v=>{v=normJ(v);return (v.length===13||v.length===8)&&ckd(v)?v:""};
+ if("BarcodeDetector" in window){try{const det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});const r=await det.detect(cv);for(const b of r){const v=ok(b.rawValue);if(v)return v}}catch(e){}}
+ if(window.ZXing){try{const rd=new ZXing.BrowserMultiFormatReader();const r=await rd.decodeFromImageUrl(cv.toDataURL("image/jpeg",.9));const v=ok(r.getText());try{rd.reset()}catch(e){}if(v)return v}catch(e){}}
+ return ""}
+function tgLoadOcr(){if(window.Tesseract)return Promise.resolve();return new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";s.onload=res;s.onerror=()=>rej(new Error("OCR load"));document.head.appendChild(s)})}
+function tgParse(text){const t0=hw(text||"");
+ const lines=t0.split(/\n+/).map(l=>l.replace(/(?<=[^\x00-\x7f])[ \u3000]+(?=[^\x00-\x7f])/g,"").replace(/[ \u3000]{2,}/g," ").trim()).filter(Boolean);
+ const flat=t0.replace(/(\d)[ \-](?=\d)/g,"$1");let jan="";for(const m of flat.match(/\d{13}|\d{8}/g)||[]){if(ckd(m)){jan=m;break}}
+ const pc=[],addP=(v,pri)=>{v=String(v).replace(/,/g,"");if(/^\d{2,5}$/.test(v)&&+v>=10&&+v<=99999&&!pc.includes(v)){pri?pc.unshift(v):pc.push(v)}};
+ lines.forEach(l=>{let m;const re=/(?:[¥￥]\s*([\d,]{2,6}))|(?:([\d,]{2,6})\s*円)/g;while((m=re.exec(l))){addP(m[1]||m[2],/本体|税抜|税別/.test(l))}});
+ const nc=[];lines.forEach(l=>{if(!/[぀-ヿ一-鿿A-Za-zＡ-Ｚ]/.test(l))return;const x=l.replace(/[¥￥]?\s*[\d,]+\s*円?/g,"").replace(/[|｜_\[\]{}]/g,"").trim();if(x.length<3||/^(税|本体|税込|税抜|JAN|円)/.test(x))return;if(!nc.includes(x))nc.push(x)});
+ nc.sort((a,b)=>(/[぀-ヿ一-鿿]/.test(b)?1:0)-(/[぀-ヿ一-鿿]/.test(a)?1:0)||b.length-a.length);
+ return{jan,pc:pc.slice(0,5),nc:nc.slice(0,5),n:nc[0]||"",pr:pc[0]||""}}
+async function tgPick(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+ const c=tgCur={n:"",jan:"",pr:"",img:"",msg:"写真を読み込んでいます…",busy:true,nc:[],pc:[]};tgMsg="";if(view!==10)tab(10);else render();
+ let cv;try{const im=await tgLoadImg(f);cv=tgCv(im,1600);c.img=tgCv(cv,240).toDataURL("image/jpeg",.6)}catch(e){c.msg="写真を読み込めませんでした";c.busy=false;tgDraw();return}
+ const upd=m=>{if(tgCur===c){c.msg=m;tgDraw()}};
+ upd("バーコードを探しています…");c.jan=await tgBarcode(cv);upd(c.jan?"バーコードを読み取りました。文字を読み取っています…(初回は少し時間がかかります)":"バーコードは読めませんでした。文字を読み取っています…(初回は少し時間がかかります)");
+ try{await tgLoadOcr();const w=await Tesseract.recognize(cv,"jpn+eng",{logger:m=>{if(m.status&&tgCur===c&&m.progress!=null&&/recogni|load/.test(m.status))upd((m.status.includes("recogni")?"文字を読み取っています ":"文字認識の準備中 ")+Math.round(m.progress*100)+"%")}});
+  const r=tgParse(w.data.text);if(!c.jan)c.jan=r.jan;c.nc=r.nc;c.pc=r.pc;if(!c.n)c.n=r.n;if(!c.pr)c.pr=r.pr;c.msg="読み取り結果を確認して、直す所があれば直してください"+((c.n||c.pr)?"":"(文字は読めませんでした。手入力してください)")}
+ catch(e){c.msg=(c.jan?"バーコードのみ読み取れました。":"")+"文字認識を使えませんでした(通信を確認してください)。手入力してください"}
+ c.busy=false;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}tgDraw()}
 const BL=["0001101","0011001","0010011","0111101","0100011","0110001","0101111","0111011","0110111","0001011"],BG=["0100111","0110011","0011011","0100001","0011101","0111001","0000101","0010001","0001001","0010111"],BR=["1110010","1100110","1101100","1000010","1011100","1001110","1010000","1000100","1001000","1110100"],BP=["LLLLLL","LLGLGG","LLGGLG","LLGGGL","LGLLGG","LGGLLG","LGGGLL","LGLGLG","LGLGGL","LGGLGL"];
 let bo={},sb="",sT=0;
 function tbc(id){bo[id]=!bo[id];render()}
