@@ -669,7 +669,9 @@ async function zip(s){const cs=new CompressionStream("deflate-raw"),w=cs.writabl
 async function unzip(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
  if(typeof DecompressionStream!=="undefined"){try{const ds=new DecompressionStream("deflate-raw"),w=ds.writable.getWriter();w.write(u);w.close();return await new Response(ds.readable).text()}catch(e){}}
  if(window.pako)return new TextDecoder().decode(pako.inflateRaw(u));throw new Error("この端末は圧縮バックアップの復元に未対応です")}
-async function bkText(){const j=JSON.stringify({app:"hojuu",date:new Date().toLocaleString("ja-JP"),areas,items,memos,tasks,jstock,posts,cfg});let t=j;
+const bkItems=()=>items.map(i=>{const o=Object.assign({},i);delete o.ph;return o});
+const bkNorm=l=>l.map((x,k)=>{const o=norm(x,k),e=items.find(y=>y.id===o.id);if(!o.ph&&e&&e.ph)o.ph=e.ph;return o});
+async function bkText(){const j=JSON.stringify({app:"hojuu",date:new Date().toLocaleString("ja-JP"),areas,items:bkItems(),memos,tasks,jstock,posts,cfg});let t=j;
  try{const z=await zip(j);t="HJ1:"+z+"~"+z.length}catch(e){}return t}
 async function mkBk(){const t=await bkText();
  if(t.length>20000){bk.value="";bk.placeholder="データが大きいため、ここには表示しません。下の「ファイルに保存」を使うと確実です。";bkm.textContent="バックアップは "+t.length+"文字あります。長いので「ファイルに保存」をおすすめします。";let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}
@@ -691,7 +693,7 @@ async function rsBk(){const t=bk.value.replace(/[“”]/g,'"').trim();let j,d;
  }catch(e){alert("テキストを読み取れませんでした。\n先頭: "+t.slice(0,10)+" / 末尾: "+t.slice(-6)+" / 長さ: "+t.length+"文字\n原因: "+(e&&e.message||e));return}
  if(!d||d.app!=="hojuu"||!Array.isArray(d.items)){alert("このアプリのバックアップではありません。");return}
  if(!confirm(d.items.length+"件の商品で現在のデータを置き換えます。よろしいですか?"))return;
- items=d.items.map(norm);if(Array.isArray(d.areas))areas=d.areas;memos=Array.isArray(d.memos)?d.memos:[];tasks=Array.isArray(d.tasks)?d.tasks:[];groups=Array.isArray(d.groups)?d.groups:[];jstock=Array.isArray(d.jstock)?d.jstock.map(String):[];posts=Array.isArray(d.posts)?d.posts:[];cfg=Object.assign({rate:65,rd:"round"},d.cfg||{});
+ items=bkNorm(d.items);if(Array.isArray(d.areas))areas=d.areas;memos=Array.isArray(d.memos)?d.memos:[];tasks=Array.isArray(d.tasks)?d.tasks:[];groups=Array.isArray(d.groups)?d.groups:[];jstock=Array.isArray(d.jstock)?d.jstock.map(String):[];posts=Array.isArray(d.posts)?d.posts:[];cfg=Object.assign({rate:65,rd:"round"},d.cfg||{});
  items.forEach(i=>{if(i.jan)i.jan=normJ(i.jan)});cat="すべて";save();render();bk.value="";alert("復元しました(商品 "+items.length+"件)。")}
 const HUE=[210,25,140,330,50,180,270,0];
 let dupFrom=null;const ng=i=>i.g?items.filter(x=>x.g===i.g).length:1;
@@ -925,12 +927,12 @@ function got(code){const t=scanT;if(t==="grp"||(view===9&&t==="search")){gScan(c
   if(confirm("「"+f.n+"」は「"+ar+"」に登録されています。\n「"+cat+"」にも追加展開しますか?\n(キャンセルすると、その商品を表示します)")){q="";qin.value="";edit(f.id);dupPlace();if(cat!=="未設定")fA.value=cat;return}}
  if(f){const ms=ms0;q="";qin.value="";mfv="";if(cat!=="すべて"&&!ms.some(i=>(i.a||"未設定")===cat))cat="すべて";ms.forEach(i=>{xo[i.id]=true});hlIds=ms.map(i=>i.id);if(view)tab(0);else render();jumpHl()}
  else if(confirm("未登録のバーコードです("+code+")。"+(cat!=="すべて"?"「"+cat+"」に":"")+"商品として登録しますか?")){clearForm();fJan.value=code;if(cat!=="すべて"&&cat!=="未設定")fA.value=cat;openForm();fN.focus()}}
-function makeBackup(){const t=JSON.stringify({app:"hojuu",date:new Date().toLocaleString("ja-JP"),areas,items,memos,tasks,groups,jstock});bk.value=t;bk.select();let ok=false;try{navigator.clipboard.writeText(t);ok=true}catch(e){}
+function makeBackup(){const t=JSON.stringify({app:"hojuu",date:new Date().toLocaleString("ja-JP"),areas,items:bkItems(),memos,tasks,groups,jstock});bk.value=t;bk.select();let ok=false;try{navigator.clipboard.writeText(t);ok=true}catch(e){}
  mb.textContent=ok?"コピーしました ✓ メモに貼り付けて保管":"下のテキストを長押ししてコピーしてください";setTimeout(()=>mb.textContent="バックアップ作成",3000)}
 function restoreBackup(){let d;try{d=JSON.parse(bk.value.trim())}catch(e){alert("テキストを読み取れませんでした。バックアップ全体を貼り付けてください。");return}
  if(!d||d.app!=="hojuu"||!Array.isArray(d.items)){alert("このアプリのバックアップではありません。");return}
  if(!confirm(d.items.length+"件の商品で現在のデータを置き換えます。よろしいですか?"))return;
- items=d.items.map(norm);if(Array.isArray(d.areas))areas=d.areas;memos=Array.isArray(d.memos)?d.memos:[];tasks=Array.isArray(d.tasks)?d.tasks:[];groups=Array.isArray(d.groups)?d.groups:[];jstock=Array.isArray(d.jstock)?d.jstock.map(String):[];cat="すべて";save();render();bk.value="";alert("復元しました。")}
+ items=bkNorm(d.items);if(Array.isArray(d.areas))areas=d.areas;memos=Array.isArray(d.memos)?d.memos:[];tasks=Array.isArray(d.tasks)?d.tasks:[];groups=Array.isArray(d.groups)?d.groups:[];jstock=Array.isArray(d.jstock)?d.jstock.map(String):[];cat="すべて";save();render();bk.value="";alert("復元しました。")}
 relink();odSweep();rdChk();render();wlOn();
 setInterval(()=>{if(odSweep())render()},60000);
 try{if("serviceWorker" in navigator&&location.protocol==="https:"&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
