@@ -356,9 +356,9 @@ function tgD(){const c=tgCur;if(!c)return "";const it=tgIt(c.jan);return `<div c
  <input placeholder="JAN(13桁/8桁)" inputmode="numeric" value="${esc(c.jan)}" oninput="tgJan(this.value)" id="tgJ">
  <div id="tgM" class="loc" style="margin:0 0 4px;color:${it?"#2b8a3e":"#e8590c"}">${tgMt(c.jan)}</div>
  <div class="loc" style="margin:2px 0;color:#1c7ed6">② 商品名・売価は写真を見ながら入力</div>
- <input placeholder="商品名" value="${esc(c.n)}" oninput="tgCur.n=this.value" id="tgN">${tgChips(c.nc||[],"tgSetN")}
+ <input placeholder="商品名(メーカー名は入力すると候補が出ます)" list="mks" value="${esc(c.n)}" oninput="tgCur.n=this.value" id="tgN">${tgChips(c.nc||[],"tgSetN")}
  <input placeholder="売価(円) 例: 119" inputmode="numeric" value="${esc(c.pr)}" oninput="tgCur.pr=this.value" id="tgP">${tgChips(c.pc||[],"tgSetP")}
- <div class="row" style="margin-top:6px"><button class="sec" onclick="tgCancel()">やめる</button><button class="sec" ${c.busy?"disabled":""} onclick="tgOcr()">${c.busy?"読取り中…":"文字を読み取る(参考・精度低め)"}</button><button class="pri" style="width:auto;padding:8px 16px;margin:0" onclick="tgAdd()">一覧に追加</button></div></div>`}
+ <div class="row" style="margin-top:6px"><button class="sec" onclick="tgCancel()">やめる</button><button class="sec" ${c.busy?"disabled":""} onclick="tgOcr()">${c.busy?"読取り中…":"商品名の候補を読む(精度低め)"}</button><button class="pri" style="width:auto;padding:8px 16px;margin:0" onclick="tgAdd()">一覧に追加</button></div></div>`}
 function tgMt(j){const it=tgIt(j);return it?"✔ アプリに登録済み: "+it.n:(normJ(j||"")?"このJANはアプリ未登録(他の担当区域の商品)":"JANが未入力です")}
 function tgJan(v){tgCur.jan=v;const e=document.getElementById("tgM"),it=tgIt(v);if(it&&!tgCur.n){tgCur.n=it.n;const n=document.getElementById("tgN");if(n)n.value=it.n}if(e){e.textContent=tgMt(v);e.style.color=it?"#2b8a3e":"#e8590c"}}
 function tgSetN(v){tgCur.n=v;const e=document.getElementById("tgN");if(e)e.value=v}
@@ -405,7 +405,7 @@ async function tgPick(inp){const f=inp.files&&inp.files[0];inp.value="";if(!f)re
   if(!c.jan)tgBarcode(out).then(j=>{if(j&&!c.jan&&tgCur===c){c.jan=j;tgJanSet()}});
   const it=tgIt(c.jan);if(it)c.n=it.n;
   c.msg=c.jan?(it?"バーコードを読み取りました。登録済みの商品なので商品名を入れました。売価を入力してください":"バーコードを読み取りました。商品名と売価を、写真を見ながら入力してください"):"バーコードは読み取れませんでした。JANの数字を入力するか、近づいて撮り直してください";
-  c.busy=false;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}tgDraw()})}
+  c.busy=false;try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}tgDraw();tgAutoPrice(c)})}
 function pTgGo(){if(!pTgJ)return;tgPre=pTgJ;tgBack=true;document.getElementById("tgF").click()}
 function tgPickH(){const a=tgs.filter(t=>!t.pd&&!tgIt(t.jan));if(!a.length)return "";return `<div class="gh"><span>値札(未登録の商品) ${a.length}件</span><span><button class="sec" onclick="tab(10)">値札タブへ</button></span></div>`+a.map(t=>`<div class="item need"><div class="tgc">${t.img?`<img src="${t.img}" onclick="tgZoom(this.src)" style="width:96px;height:96px;object-fit:contain;background:#f1f3f5">`:""}<div class="tf"><div class="nm">${esc(t.n||"(商品名なし)")}</div><div class="loc">${t.jan?esc(t.jan):"JANなし"}${t.pr?" ・ "+t.pr+"円":""}</div></div></div><div class="row" style="margin-top:6px"><button class="sec" onclick="tgPd(${t.id})">ピック済にする</button></div></div>`).join("")}
 function tgJanSet(){const e=document.getElementById("tgJ");if(e)e.value=tgCur.jan;tgJan(tgCur.jan)}
@@ -438,6 +438,24 @@ function tgZoom(src){const o=document.getElementById("tgZ"),i=document.getElemen
 function tgZset(z){tgZm=Math.max(1,Math.min(6,z));document.getElementById("tgZi").style.width=tgZm*100+"%"}
 function tgZoomBy(v){tgZset(tgZm+v)}
 function tgZoomClose(){document.getElementById("tgZ").style.display="none"}
+function tgOtsu(cv){const x=cv.getContext("2d"),a=x.getImageData(0,0,cv.width,cv.height).data,n=cv.width*cv.height,h=new Array(256).fill(0),g=new Uint8Array(n);
+ for(let i=0;i<n;i++){const v=Math.round(a[i*4]*.299+a[i*4+1]*.587+a[i*4+2]*.114);g[i]=v;h[v]++}
+ let sum=0;for(let i=0;i<256;i++)sum+=i*h[i];let sB=0,wB=0,mx=-1,th=127;for(let t=0;t<256;t++){wB+=h[t];if(!wB)continue;const wF=n-wB;if(!wF)break;sB+=t*h[t];const mB=sB/wB,mF=(sum-sB)/wF,b=wB*wF*(mB-mF)*(mB-mF);if(b>mx){mx=b;th=t}}
+ const o=document.createElement("canvas");o.width=cv.width;o.height=cv.height;const ox=o.getContext("2d"),od=ox.createImageData(o.width,o.height);for(let i=0;i<n;i++){const v=g[i]>th?255:0;od.data[i*4]=od.data[i*4+1]=od.data[i*4+2]=v;od.data[i*4+3]=255}ox.putImageData(od,0,0);return o}
+async function tgPriceWords(cv){await tgLoadOcr();const wk=await Tesseract.createWorker("eng");const res=[];
+ try{await wk.setParameters({tessedit_char_whitelist:"0123456789.",tessedit_pageseg_mode:"11"});
+  for(const W of[400,460,540]){const k=W/cv.width,c=document.createElement("canvas");c.width=W;c.height=Math.max(1,Math.round(cv.height*k));const x=c.getContext("2d");x.imageSmoothingQuality="high";x.drawImage(cv,0,0,c.width,c.height);
+   const b=tgOtsu(c),p=document.createElement("canvas");p.width=b.width+40;p.height=b.height+40;const px=p.getContext("2d");px.fillStyle="#fff";px.fillRect(0,0,p.width,p.height);px.drawImage(b,20,20);
+   try{const r=await wk.recognize(p);(r.data.words||[]).forEach(w=>{const t=(w.text||"").trim();if(t&&w.bbox)res.push({t,h:(w.bbox.y1-w.bbox.y0)/p.height,c:w.confidence||0})})}catch(e){}}}
+ finally{try{await wk.terminate()}catch(e){}}
+ return res}
+function tgPriceSel(res){const ok=res.filter(r=>/^\d{2,5}$/.test(r.t)&&r.c>=50).sort((a,b)=>b.h-a.h),big=ok[0]?ok[0].t:"",pc=[];if(big)pc.push(big);
+ res.forEach(r=>{let m;if(r.c>=50&&(m=/^(\d{2,4})\.\d{1,2}$/.exec(r.t))&&!pc.includes(m[1]))pc.push(m[1])});ok.forEach(r=>{if(r.c>=70&&!pc.includes(r.t))pc.push(r.t)});return{pr:big,pc:pc.slice(0,4)}}
+async function tgAutoPrice(c){if(!c||!c.cv)return;
+ try{const res=await tgPriceWords(c.cv),r=tgPriceSel(res);if(tgCur!==c)return;c.pc=r.pc;if(!c.pr&&r.pr)c.pr=r.pr;
+  c.msg=r.pr?"売価「"+r.pr+"」を読み取りました。違う場合は直すか、下の候補をタップしてください":"売価は自動で読み取れませんでした。写真を見て入力してください";
+  const ae=document.activeElement;if(ae&&ae.tagName==="INPUT"&&ae.closest&&ae.closest("#tgDv")){const e=document.getElementById("tgP");if(e&&!e.value)e.value=c.pr}else tgDraw()}
+ catch(e){if(tgCur===c){c.msg="売価の自動読取りを使えませんでした(通信を確認)。写真を見て入力してください";tgDraw()}}}
 async function tgOcr(){const c=tgCur;if(!c||!c.cv||c.busy)return;c.busy=true;const upd=m=>{if(tgCur===c){c.msg=m;tgDraw()}};upd("文字を読み取っています…(初回は数MBの読み込みで時間がかかります)");
  try{await tgLoadOcr();const g=tgCv(c.cv,1600),x=g.getContext("2d"),d=x.getImageData(0,0,g.width,g.height),a=d.data;for(let i=0;i<a.length;i+=4){const v=(a[i]*.3+a[i+1]*.59+a[i+2]*.11);a[i]=a[i+1]=a[i+2]=v>150?255:v<90?0:(v-90)*255/60}x.putImageData(d,0,0);
   const w=await Tesseract.recognize(g,"jpn+eng",{logger:m=>{if(tgCur===c&&m.progress!=null&&/recogni/.test(m.status||""))upd("文字を読み取っています "+Math.round(m.progress*100)+"%")}});
