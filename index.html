@@ -708,7 +708,7 @@ function dupPlace(){if(!editId)return;dupFrom=editId;editId=null;ft.textContent=
 
 function topPos(){const on=bulk&&view===0;fbar.style.bottom=on?(bb.offsetHeight+(parseFloat(bb.style.bottom)||0))+"px":"";if(mnu.style.display==="block")mnuPos()}
 function mnuPos(){mnu.style.bottom=(fbar.offsetHeight+(parseFloat(fbar.style.bottom)||0))+"px"}
-function wsFill(){const e=document.getElementById("wsS");if(e){e.innerHTML=WS.list.map(w=>`<option value="${esc(w.id)}">${esc(w.n)}${w.id==="main"?"(元のリスト)":""}</option>`).join("");e.value=WID}const b=document.getElementById("wsB");if(b){b.style.display=WID==="main"?"none":"block";b.textContent="📦 リスト: "+WN+"(飲料とは別のリストです。≡メニューで切り替え)"}try{if(WID!=="main")document.title=WN+" - 補充チェック"}catch(e){}}
+function wsFill(){const e=document.getElementById("wsS");if(e){e.innerHTML=WS.list.map(w=>`<option value="${esc(w.id)}">${esc(w.n)}${w.id==="main"?"(元のリスト)":""}</option>`).join("");e.value=WID}const b=document.getElementById("wsB");if(b){b.style.display="none"}try{if(WID!=="main")document.title=WN+" - 補充チェック"}catch(e){}}
 function wsPut(){try{localStorage.setItem(WSK,JSON.stringify(WS))}catch(e){}}
 function wsGo(id){if(id===WID)return;save();tgSave();WS.cur=id;wsPut();location.reload()}
 function wsNew(){const n=(prompt("新しいリストの名前(例: カップ麺)")||"").trim();if(!n)return;if(WS.list.some(w=>w.n===n)){alert("同じ名前のリストがあります");return}const id="w"+Date.now();save();WS.list.push({id,n});wsGo(id)}
