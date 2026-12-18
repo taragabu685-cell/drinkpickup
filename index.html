@@ -356,7 +356,7 @@ const aiOn=()=>AI.p==="g"?!!AI.gk:AI.p==="c"?!!AI.ck:false;
 function aiStore(){try{localStorage.setItem("hojuu-ai",JSON.stringify(AI));return true}catch(e){return false}}
 function aiTog(){aiO=!aiO;render()}
 function aiGo(){const g=id=>(document.getElementById(id)||{value:""}).value.trim();AI.p=g("aiSel");AI.gk=g("aiGk");AI.ck=g("aiCk");AI.gm=g("aiGm")||"gemini-3.1-flash-lite";AI.cm=g("aiCm")||"claude-haiku-5-5";const ok=aiStore();tgMsg=ok?(aiOn()?"外部APIの設定を保存しました。次に撮る値札から、この設定で読み取ります":"設定を保存しました(外部APIは使用しません)"):"設定を保存できませんでした";render()}
-const AIP='これはスーパーの値札(プライスカード)の写真です。次のJSONだけを返してください(説明やコードブロックは不要)。{"name":"商品名。メーカー名と容量も、値札の表記のとおり","price":税抜の売価(整数・円。大きく書かれている価格)、"price_tax":"税込の売価(整数・円。小数は切り捨て)","jan":"バーコード下の数字(8桁か13桁)"}。読み取れない項目はnullにしてください。';
+const AIP='値札の写真です。JSONのみ返答: {"name":"商品名(メーカー・容量を含む)","price":税抜価格(整数),"price_tax":税込価格(整数),"jan":"バーコード下の数字"} 読めない項目はnull';
 async function aiCall(b64){
  if(AI.p==="g"){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(AI.gm)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":AI.gk},body:JSON.stringify({contents:[{parts:[{text:AIP},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],generationConfig:{responseMimeType:"application/json",temperature:0}})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));return(((j.candidates||[])[0]||{}).content&&j.candidates[0].content.parts||[]).map(x=>x.text||"").join("")}
@@ -366,7 +366,7 @@ function aiParse(t){t=String(t||"");const a=t.indexOf("{"),b=t.lastIndexOf("}");
  const num=v=>{if(v==null)return "";const m=String(hw(String(v))).replace(/,/g,"").match(/\d+/);return m?m[0]:""};let jan=hw(String(o.jan==null?"":o.jan)).replace(/\D/g,"");if(!((jan.length===13||jan.length===8)&&ckd(jan)))jan="";
  return{n:o.name==null?"":String(o.name).trim(),pr:num(o.price),tax:num(o.price_tax),jan}}
 async function tgAi(c){if(!c||!c.cv||!aiOn())return;c.busy=true;const upd=m=>{if(tgCur===c){c.msg=m;tgDraw()}};upd("外部API("+(AI.p==="g"?"Gemini":"Claude")+")で読み取っています…");
- try{const cv=tgCv(c.cv,1000),b64=cv.toDataURL("image/jpeg",.85).split(",")[1],r=aiParse(await aiCall(b64));if(!r)throw new Error("結果を解釈できませんでした");if(tgCur!==c)return;
+ try{const cv=tgCv(c.cv,640),b64=cv.toDataURL("image/jpeg",.8).split(",")[1],r=aiParse(await aiCall(b64));if(!r)throw new Error("結果を解釈できませんでした");if(tgCur!==c)return;
   if(r.n)c.n=r.n;if(r.pr)c.pr=r.pr;c.pc=[...new Set([r.pr,r.tax].filter(Boolean))];if(!c.jan&&r.jan)c.jan=r.jan;const nm=!r.n&&c.jan?tgName(c.jan):"";if(nm)c.n=nm;
   c.msg="外部APIで読み取りました。商品名・売価・JANを確認してください"+(r.pr?"":"(売価は読めませんでした)");c.busy=false;tgDraw();tgJanSet()}
  catch(e){if(tgCur===c){c.busy=false;c.msg="外部APIで読み取れませんでした: "+(e&&e.message||e)+"。内蔵の読取りに切り替えます";tgDraw();tgAutoPrice(c)}}}
