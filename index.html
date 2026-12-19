@@ -350,7 +350,8 @@ try{tgs=JSON.parse(localStorage.getItem(TGK)||"[]")}catch(e){tgs=[]}
 function tgSave(){try{localStorage.setItem(TGK,JSON.stringify(tgs))}catch(e){tgMsg="保存容量がいっぱいです。古い値札を削除してください";if(view===10)render()}}
 function tgDraw(){const e=document.getElementById("tgDv");if(e&&view===10)e.innerHTML=tgD()}
 function tgChips(a,f){return a.length?`<div class="tgch">${a.map(v=>`<button onclick="${f}(this.textContent)">${esc(v)}</button>`).join("")}</div>`:""}
-function tgSplit(s){s=String(s||"").trim();const m=s.match(/^(\S+)[ \u3000]+(.+)$/);return m?[m[1],m[2]]:["",s]}
+function tgSplit(s){s=String(s||"").trim();const m=s.match(/^(\S+)[ \u3000]+(.+)$/);if(!m||/^[\d.,]+\s*(ml|l|g|kg|mg|cc|枚|個|本|袋|入|ｍｌ|ｇ)/i.test(m[2]))return["",s];return[m[1],m[2]]}
+function tgAiSplit(n){const i=n.search(/[|｜]/);if(i<0)return["",n.trim()];return[n.slice(0,i).trim(),n.slice(i+1).replace(/[|｜]/g," ").trim()]}
 function tgMk(j){j=normJ(j||"");if(!j)return "";const it=tgIt(j);if(it)return it.mk||"";const t=tgs.find(x=>x.jan===j&&x.mk);return t?t.mk:""}
 function tgName(j){j=normJ(j||"");if(!j)return "";const it=tgIt(j);if(it)return it.n;const t=tgs.find(x=>x.jan===j&&x.n);return t?t.n:""}
 let AI={p:"",gk:"",ck:"",gm:"gemini-3.1-flash-lite",cm:"claude-haiku-5-5"},aiO=false;try{Object.assign(AI,JSON.parse(localStorage.getItem("hojuu-ai")||"{}"))}catch(e){}
@@ -358,7 +359,7 @@ const aiOn=()=>AI.p==="g"?!!AI.gk:AI.p==="c"?!!AI.ck:false;
 function aiStore(){try{localStorage.setItem("hojuu-ai",JSON.stringify(AI));return true}catch(e){return false}}
 function aiTog(){aiO=!aiO;render()}
 function aiGo(){const g=id=>(document.getElementById(id)||{value:""}).value.trim();AI.p=g("aiSel");AI.gk=g("aiGk");AI.ck=g("aiCk");AI.gm=g("aiGm")||"gemini-3.1-flash-lite";AI.cm=g("aiCm")||"claude-haiku-5-5";const ok=aiStore();tgMsg=ok?(aiOn()?"外部APIの設定を保存しました。次に撮る値札から、この設定で読み取ります":"設定を保存しました(外部APIは使用しません)"):"設定を保存できませんでした";render()}
-const AIP='値札の商品名だけを返答してください(メーカー名・容量を含め、値札の表記のとおり。説明は不要)。';
+const AIP='値札を「メーカー名|商品名」の1行だけで返答してください。メーカー名は、サントリー・キリン等の会社名が商品名とは別に書かれている場合だけ入れます。商品名の一部(MOファイバーソーダのMO等)や容量はメーカー名に入れません。会社名が無ければ「|商品名」。商品名は容量も含め値札の表記のとおり。説明は不要。';
 async function aiCall(b64){
  if(AI.p==="g"){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(AI.gm)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":AI.gk},body:JSON.stringify({contents:[{parts:[{text:AIP},{inline_data:{mime_type:"image/jpeg",data:b64}}]}],generationConfig:{temperature:0,maxOutputTokens:120}})});
   const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||("HTTP "+r.status));return(((j.candidates||[])[0]||{}).content&&j.candidates[0].content.parts||[]).map(x=>x.text||"").join("")}
@@ -369,7 +370,7 @@ function aiParse(t){t=String(t||"");const a=t.indexOf("{"),b=t.lastIndexOf("}");
  return{n:o.name==null?"":String(o.name).trim(),pr:num(o.price),tax:num(o.price_tax),jan}}
 async function tgAi(c){if(!c||!c.cv||!aiOn())return;c.busy=true;const upd=m=>{if(tgCur===c){c.msg=m;tgDraw()}};upd("外部API("+(AI.p==="g"?"Gemini":"Claude")+")で商品名を読み取っています…");
  try{const cv=tgCv(c.cv,512),b64=cv.toDataURL("image/jpeg",.8).split(",")[1],t=String(await aiCall(b64)||""),n=t.trim().split(/\r?\n/)[0].replace(/^["「『]+|["」』]+$/g,"").trim();if(!n)throw new Error("商品名を読み取れませんでした");if(tgCur!==c)return;
-  {const sp=tgSplit(n);c.mk=sp[0];c.n=sp[1]}c.busy=false;c.msg="メーカー名と商品名を外部APIで読み取りました。先頭の語をメーカー名にしています。内容を確認してください";tgDraw()}
+  {const sp=tgAiSplit(n);c.mk=sp[0];c.n=sp[1]}c.busy=false;c.msg="メーカー名と商品名を外部APIで読み取りました。内容を確認してください";tgDraw()}
  catch(e){if(tgCur===c){c.busy=false;c.msg="外部APIで読み取れませんでした: "+(e&&e.message||e)+"。商品名を入力してください";tgDraw()}}}
 function aiPanel(){return `<div class="row" style="margin-top:6px"><button class="sec" onclick="aiTog()">外部API(AI)の設定 ${aiOn()?"(使用中: "+(AI.p==="g"?"Gemini":"Claude")+")":"(未設定)"} ${aiO?"▲":"▼"}</button></div>`+(aiO?`<div class="loc" style="margin:4px 0;line-height:1.6">切り取った値札の写真だけを送って、商品名だけを読み取ります(JANは端末内でバーコードから読みます)。キーはこの端末の中にだけ保存され、GitHubやバックアップには入りません。</div>
  <select id="aiSel" style="width:100%;box-sizing:border-box;margin:3px 0"><option value="" ${AI.p===""?"selected":""}>使用しない(内蔵の読取り)</option><option value="g" ${AI.p==="g"?"selected":""}>Gemini API</option><option value="c" ${AI.p==="c"?"selected":""}>Claude API</option></select>
