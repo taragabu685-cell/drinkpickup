@@ -351,6 +351,7 @@ function tgSave(){try{localStorage.setItem(TGK,JSON.stringify(tgs))}catch(e){tgM
 function tgDraw(){const e=document.getElementById("tgDv");if(e&&view===10)e.innerHTML=tgD()}
 function tgChips(a,f){return a.length?`<div class="tgch">${a.map(v=>`<button onclick="${f}(this.textContent)">${esc(v)}</button>`).join("")}</div>`:""}
 function tgSplit(s){s=String(s||"").trim();const m=s.match(/^(\S+)[ \u3000]+(.+)$/);if(!m||/^[\d.,]+\s*(ml|l|g|kg|mg|cc|枚|個|本|袋|入|ｍｌ|ｇ)/i.test(m[2]))return["",s];return[m[1],m[2]]}
+function tgKm(n){n=String(n||"").trim().toLowerCase();if(!n)return "";let b="";const f=k=>{k=String(k||"").trim();if(k.length>=2&&k.length>b.length&&n.startsWith(k.toLowerCase()))b=k};items.forEach(i=>f(i.mk));tgs.forEach(t=>f(t.mk));return b}
 function tgAiSplit(n){const i=n.search(/[|｜]/);if(i<0)return["",n.trim()];return[n.slice(0,i).trim(),n.slice(i+1).replace(/[|｜]/g," ").trim()]}
 function tgMk(j){j=normJ(j||"");if(!j)return "";const it=tgIt(j);if(it)return it.mk||"";const t=tgs.find(x=>x.jan===j&&x.mk);return t?t.mk:""}
 function tgName(j){j=normJ(j||"");if(!j)return "";const it=tgIt(j);if(it)return it.n;const t=tgs.find(x=>x.jan===j&&x.n);return t?t.n:""}
@@ -370,7 +371,7 @@ function aiParse(t){t=String(t||"");const a=t.indexOf("{"),b=t.lastIndexOf("}");
  return{n:o.name==null?"":String(o.name).trim(),pr:num(o.price),tax:num(o.price_tax),jan}}
 async function tgAi(c){if(!c||!c.cv||!aiOn())return;c.busy=true;const upd=m=>{if(tgCur===c){c.msg=m;tgDraw()}};upd("外部API("+(AI.p==="g"?"Gemini":"Claude")+")で商品名を読み取っています…");
  try{const cv=tgCv(c.cv,512),b64=cv.toDataURL("image/jpeg",.8).split(",")[1],t=String(await aiCall(b64)||""),n=t.trim().split(/\r?\n/)[0].replace(/^["「『]+|["」』]+$/g,"").trim();if(!n)throw new Error("商品名を読み取れませんでした");if(tgCur!==c)return;
-  {const sp=tgAiSplit(n);c.mk=sp[0];c.n=sp[1]}c.busy=false;c.msg="メーカー名と商品名を外部APIで読み取りました。内容を確認してください";tgDraw()}
+  {const sp=tgAiSplit(n);c.mk=sp[0]||tgKm(sp[1]);c.n=sp[1]}c.busy=false;c.msg="メーカー名と商品名を外部APIで読み取りました。内容を確認してください";tgDraw()}
  catch(e){if(tgCur===c){c.busy=false;c.msg="外部APIで読み取れませんでした: "+(e&&e.message||e)+"。商品名を入力してください";tgDraw()}}}
 function aiPanel(){return `<div class="row" style="margin-top:6px"><button class="sec" onclick="aiTog()">外部API(AI)の設定 ${aiOn()?"(使用中: "+(AI.p==="g"?"Gemini":"Claude")+")":"(未設定)"} ${aiO?"▲":"▼"}</button></div>`+(aiO?`<div class="loc" style="margin:4px 0;line-height:1.6">切り取った値札の写真だけを送って、商品名だけを読み取ります(JANは端末内でバーコードから読みます)。キーはこの端末の中にだけ保存され、GitHubやバックアップには入りません。</div>
  <select id="aiSel" style="width:100%;box-sizing:border-box;margin:3px 0"><option value="" ${AI.p===""?"selected":""}>使用しない(内蔵の読取り)</option><option value="g" ${AI.p==="g"?"selected":""}>Gemini API</option><option value="c" ${AI.p==="c"?"selected":""}>Claude API</option></select>
@@ -388,9 +389,9 @@ function tgD(){const c=tgCur;if(!c)return "";const it=tgIt(c.jan);return `<div c
  <div class="row" style="margin-top:6px"><button class="sec" onclick="tgCancel()">やめる</button>${aiOn()?`<button class="sec" ${c.busy?"disabled":""} onclick="tgAi(tgCur)">${c.busy?"読取り中…":"AIで商品名を読み直す"}</button>`:`<button class="sec" ${c.busy?"disabled":""} onclick="tgOcr()">${c.busy?"読取り中…":"商品名の候補を読む(精度低め)"}</button>`}<button class="pri" style="width:auto;padding:8px 16px;margin:0" onclick="tgAdd()">一覧に追加</button></div></div>`}
 function tgMt(j){const it=tgIt(j);return it?"✔ アプリに登録済み: "+it.n:(normJ(j||"")?"このJANはアプリ未登録(他の担当区域の商品)":"JANが未入力です")}
 function tgJan(v){tgCur.jan=v;const e=document.getElementById("tgM"),it=tgIt(v),nm=tgName(v);if(nm&&!tgCur.n){tgCur.n=nm;const n=document.getElementById("tgN");if(n)n.value=nm;const mk=tgMk(v);if(mk&&!tgCur.mk){tgCur.mk=mk;const m=document.getElementById("tgMk");if(m)m.value=mk}}if(e){e.textContent=tgMt(v);e.style.color=it?"#2b8a3e":"#e8590c"}}
-function tgSetN(v){let m=tgCur.mk||"";if(!m){const sp=tgSplit(v);if(sp[0]){m=sp[0];v=sp[1]}}tgCur.mk=m;tgCur.n=v;const e=document.getElementById("tgN"),k=document.getElementById("tgMk");if(e)e.value=v;if(k)k.value=m}
+function tgSetN(v){let m=tgCur.mk||"";if(!m)m=tgKm(v);if(!m){const sp=tgSplit(v);if(sp[0]){m=sp[0];v=sp[1]}}tgCur.mk=m;tgCur.n=v;const e=document.getElementById("tgN"),k=document.getElementById("tgMk");if(e)e.value=v;if(k)k.value=m}
 function tgCancel(){tgCur=null;tgDraw()}
-function tgAdd(){const c=tgCur;if(!c)return;let j=normJ(c.jan||"");if(j&&!(j.length===13||j.length===8)){tgMsg="JANは13桁か8桁で入力してください";tgDraw();alert(tgMsg);return}
+function tgAdd(){const c=tgCur;if(!c)return;if(!(c.mk||"").trim())c.mk=tgKm(c.n);let j=normJ(c.jan||"");if(j&&!(j.length===13||j.length===8)){tgMsg="JANは13桁か8桁で入力してください";tgDraw();alert(tgMsg);return}
  if(!j&&!(c.n||"").trim()){alert("読み取れた内容がありません。入力してください。");return}
  tgs.unshift({id:Date.now(),jan:j,n:(c.n||"").trim(),mk:(c.mk||"").trim(),img:c.img||"",d:jst().d});tgSave();tgCur=null;tgMsg="追加しました";if(tgBack){tgBack=false;pTgJ="";pmT="値札を追加しました。下の「値札(未登録の商品)」からピックできます";tab(2);return}render()}
 function tgDel(id){if(!confirm("この値札を一覧から削除しますか?"))return;tgs=tgs.filter(t=>t.id!==id);tgSave();render()}
