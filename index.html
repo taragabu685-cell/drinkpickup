@@ -114,6 +114,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 </style>
 </head>
 <body>
+<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 12/19 17:42</div>
 <div class="bar"><i id="pb"></i></div>
 <div class="sum" id="sumw" style="display:none"><span id="s1"></span><span id="s2"></span></div>
 <div class="srch" style="display:none"><span class="qw"><input id="qin" placeholder="商品名・メーカー・バーコード検索" oninput="ovFz=null;q=this.value.trim().toLowerCase();render()" onkeydown="if(event.key==='Enter'&&/^\d{8,14}$/.test(this.value.trim())){scanT='search';got(this.value.trim())}"><button id="qx" class="qx" onclick="clearQ()" aria-label="検索語を消す">×</button></span><button class="ib" onclick="openScan('search')">📷</button></div>
