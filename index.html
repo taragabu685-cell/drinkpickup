@@ -114,7 +114,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 </style>
 </head>
 <body>
-<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 12/21 23:39</div>
+<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 12/22 01:57</div>
 <div class="bar"><i id="pb"></i></div>
 <div class="sum" id="sumw" style="display:none"><span id="s1"></span><span id="s2"></span></div>
 <div class="srch" style="display:none"><span class="qw"><input id="qin" placeholder="商品名・メーカー・バーコード検索" oninput="ovFz=null;q=this.value.trim().toLowerCase();render()" onkeydown="if(event.key==='Enter'&&/^\d{8,14}$/.test(this.value.trim())){scanT='search';got(this.value.trim())}"><button id="qx" class="qx" onclick="clearQ()" aria-label="検索語を消す">×</button></span><button class="ib" onclick="openScan('search')">📷</button></div>
@@ -258,8 +258,8 @@ function shFill(){shs.innerHTML=shOpts(fA.value)}
 function shFill2(){shs2.innerHTML=shOpts(bA.value)}
 function edit(id){const i=items.find(x=>x.id===id);editId=id;fN.value=i.n;fMk.value=i.mk;fJan.value=i.jan;fCj.value=i.cj||"";fA.value=i.a;shFill();fSh.value=i.sh;fPk.value=i.pk||"";fSr.value=i.sr;ft.textContent="商品を編集";fb.textContent="保存する";fd.style.display="";fd2.style.display="";openForm()}
 function cloneItem(id){const i=items.find(x=>x.id===id);if(!i)return;clearForm();fN.value=i.n;fMk.value=i.mk;fJan.value="";fCj.value="";fA.value=i.a;shFill();fSh.value=i.sh;fPk.value=i.pk||"";fSr.value=i.sr;ft.textContent="商品を複製(名前とJANを変えて追加)";fb.textContent="追加する";openForm();try{fN.focus();fN.select()}catch(e){}}
-let formPh="";
-function clearForm(){formPh="";pickReg=false;editId=null;fN.value=fMk.value=fJan.value=fCj.value="";fSh.value="";fPk.value="";fSr.value="";ft.textContent="商品を追加";fb.textContent="追加する";fd.style.display="none";fd2.style.display="none";dupFrom=null}
+let formPh="",formPd=false;
+function clearForm(){formPh="";formPd=false;pickReg=false;editId=null;fN.value=fMk.value=fJan.value=fCj.value="";fSh.value="";fPk.value="";fSr.value="";ft.textContent="商品を追加";fb.textContent="追加する";fd.style.display="none";fd2.style.display="none";dupFrom=null}
 function submitItem(){const n=fN.value.trim();if(!n)return;const jan=normJ(fJan.value),cj=normJ(fCj.value);
  const src=items.find(x=>x.id===(editId||dupFrom)),ign=x=>src&&(x.id===src.id||(src.g&&x.g===src.g));
  if(dupFrom&&!fA.value){alert("展開先の売り場を選んでください。");return}
@@ -267,7 +267,7 @@ function submitItem(){const n=fN.value.trim();if(!n)return;const jan=normJ(fJan.
  if(cj&&items.some(x=>hasJ(x,cj)&&!ign(x))&&!confirm("同じケースJANの商品が登録済みです。登録しますか?"))return;
  const o={n,mk:fMk.value.trim(),jan,cj,a:fA.value,sh:fSh.value.trim(),pk:Number(fPk.value)||0,sr:fSr.value.trim()};
  if(editId){const it=items.find(x=>x.id===editId);Object.assign(it,o);if(it.g)items.filter(x=>x.g===it.g&&x!==it).forEach(x=>{x.n=o.n;x.mk=o.mk;x.jan=o.jan;x.cj=o.cj;x.pk=o.pk;x.sr=o.sr})}
- else{const ni={id:Date.now(),...o,s:pickReg?"need":"",cs:pickReg?1:0,m:"",g:"",ph:formPh};if(dupFrom){const sc=items.find(x=>x.id===dupFrom);if(sc){sc.g=sc.g||"g"+Date.now();ni.g=sc.g}}items.push(ni)}
+ else{const ni={id:Date.now(),...o,s:pickReg?"need":"",cs:pickReg?1:0,pd:pickReg&&formPd,m:"",g:"",ph:formPh};if(dupFrom){const sc=items.find(x=>x.id===dupFrom);if(sc){sc.g=sc.g||"g"+Date.now();ni.g=sc.g}}items.push(ni)}
  relink();closeForm();pruneJ();save();render()}
 function addArea(){const n=(prompt("追加する売り場の名前")||"").trim();if(n&&!areas.includes(n)){areas.push(n);save();render()}}
 function fillRn(){const ko=raO.value,ks=shO.value,vs=[...new Set(items.map(i=>i.sh).filter(Boolean))].sort((a,b)=>shK(a).localeCompare(shK(b)));
@@ -414,7 +414,7 @@ function tgAdd(){const c=tgCur;if(!c)return;if(!(c.mk||"").trim())c.mk=tgKm(c.n)
 function tgDel(id){if(!confirm("この値札を一覧から削除しますか?"))return;tgs=tgs.filter(t=>t.id!==id);tgSave();render()}
 function tgClear(){if(!confirm("値札の一覧をすべて削除しますか?"))return;tgs=[];tgSave();render()}
 function tgBt(id){tgBc[id]=!tgBc[id];render()}
-function tgReg(id){const t=tgs.find(x=>x.id===id);if(!t)return;clearForm();fN.value=t.n;fMk.value=t.mk||"";fJan.value=t.jan;formPh=t.img||"";ft.textContent="商品を追加(値札の写真は商品カードに保存されます)";openForm()}
+function tgReg(id){const t=tgs.find(x=>x.id===id);if(!t)return;clearForm();fN.value=t.n;fMk.value=t.mk||"";fJan.value=t.jan;formPh=t.img||"";pickReg=true;formPd=!!t.pd;ft.textContent="商品を追加(値札の写真は商品カードに保存されます。登録するとそのままピックリストに入ります)";openForm()}
 function tgPd(id){const t=tgs.find(x=>x.id===id);if(!t)return;t.pd=!t.pd;tgSave();render()}
 function tgPdDel(){const n=tgs.filter(t=>t.pd).length;if(!n){alert("ピック済の値札がありません");return}if(!confirm("ピック済の値札 "+n+"件を一覧から削除しますか?"))return;tgs=tgs.filter(t=>!t.pd);tgSave();render()}
 function delPh(id){const i=items.find(x=>x.id===id);if(i&&confirm("値札の写真を削除しますか?")){i.ph="";save();render()}}
