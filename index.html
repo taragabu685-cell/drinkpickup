@@ -114,7 +114,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 </style>
 </head>
 <body>
-<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 12/23 19:21</div>
+<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 12/23 19:25</div>
 <div class="bar"><i id="pb"></i></div>
 <div class="sum" id="sumw" style="display:none"><span id="s1"></span><span id="s2"></span></div>
 <div class="srch" style="display:none"><span class="qw"><input id="qin" placeholder="商品名・メーカー・バーコード検索" oninput="ovFz=null;q=this.value.trim().toLowerCase();render()" onkeydown="if(event.key==='Enter'&&/^\d{8,14}$/.test(this.value.trim())){scanT='search';got(this.value.trim())}"><button id="qx" class="qx" onclick="clearQ()" aria-label="検索語を消す">×</button></span><button class="ib" onclick="openScan('search')">📷</button></div>
@@ -132,7 +132,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <div class="add" id="pForm" style="display:none;margin:0 0 10px">
 <div class="row" style="margin:0"><b style="font-size:14px">スキャンしてピックリストに追加</b><button class="sec" style="border:1px solid var(--bd);border-radius:50%;width:30px;height:30px;padding:0;text-decoration:none" onclick="togPQ()">？</button></div>
 <div id="pHelp" style="display:none;font-size:12px;color:var(--sub);margin:4px 0">補充が必要な商品のバーコードを読むと「要補充」になり、下のリストに出ます。同じ商品をもう一度読むと1ケース増えます(数は下のリストで±調整できます)。Bluetoothスキャナーは枠をタップしなくても読めます。</div>
-<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px"><input id="pIn" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" inputmode="none" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="if(/[０-９]/.test(this.value))this.value=hw(this.value)" oncompositionend="this.value=hw(this.value)" placeholder="タップしてスキャン" onkeydown="if(event.key==='Enter'){event.preventDefault();pAdd(this.value);this.value=''}">
+<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px"><input id="pIn" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" inputmode="none" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="scIn(this,pAdd)" oncompositionend="scIn(this,pAdd)" placeholder="タップしてスキャン" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();scFlush(this,pAdd,true)}">
 <button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('pick')">📷 カメラでスキャン</button>
 </div>
 <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><button class="pri g" id="pclr" style="margin:0;width:38%;font-size:13px;padding:7px 4px;border-radius:18px" onclick="clearPicked()">ピック済みを削除</button>
@@ -142,14 +142,14 @@ input,select,textarea{font-size:16px;font-family:inherit}
 <div class="add" id="jForm" style="display:none;margin:0 0 10px">
 <div class="row" style="margin:0"><b style="font-size:14px">JAN連続スキャン</b><button class="sec" style="border:1px solid var(--bd);border-radius:50%;width:30px;height:30px;padding:0;text-decoration:none" onclick="togJH()">？</button></div>
 <div id="jHelp" style="display:none;font-size:12px;color:var(--sub);margin:4px 0">下の枠をタップしてBluetoothスキャナーで読むと、未登録のJANが溜まります(枠を選んでいなくても読めます)。カメラでの連続スキャンもできます。登録済みの商品や読み間違いは弾きます。</div>
-<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px"><input id="jIn" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" inputmode="none" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="if(/[０-９]/.test(this.value))this.value=hw(this.value)" oncompositionend="this.value=hw(this.value)" placeholder="タップしてスキャン" onkeydown="if(event.key==='Enter'){event.preventDefault();jAdd(this.value);this.value=''}">
+<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px"><input id="jIn" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" inputmode="none" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="scIn(this,jAdd)" oncompositionend="scIn(this,jAdd)" placeholder="タップしてスキャン" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();scFlush(this,jAdd,true)}">
 <button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('stock')">📷 カメラでスキャン</button></div>
 <div id="jm" style="font-size:13px;margin-top:6px"></div>
 </div>
 <div class="add" id="tForm" style="display:none;margin:0 0 10px"><div class="row" style="margin:0"><b style="font-size:14px">スキャンしてタスクに追加</b><button class="sec" style="border:1px solid var(--bd);border-radius:50%;width:30px;height:30px;padding:0;text-decoration:none" onclick="togTQ()">？</button></div>
 <div id="tHelp" style="display:none;font-size:12px;color:var(--sub);margin:4px 0">読む前に「在庫」か「要発注」を選びます。商品のバーコードを読むと、選んだ種類のタスクが追加されます(要発注は📝の画面つき)。同じ商品を同じ種類でもう一度読んでも重複しません。Bluetoothスキャナーは枠をタップしなくても読めます。</div>
 <div id="tsel" style="display:flex;gap:6px;align-items:center;margin-top:6px"></div>
-<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px"><input id="tsIn" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" inputmode="none" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="if(/[０-９]/.test(this.value))this.value=hw(this.value)" oncompositionend="this.value=hw(this.value)" placeholder="タップしてスキャン" onkeydown="if(event.key==='Enter'){event.preventDefault();tAdd(this.value);this.value=''}">
+<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px;margin-top:6px"><input id="tsIn" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:14px" inputmode="none" lang="en" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" oninput="scIn(this,tAdd)" oncompositionend="scIn(this,tAdd)" placeholder="タップしてスキャン" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();scFlush(this,tAdd,true)}">
 <button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('task')">📷 カメラでスキャン</button></div>
 <div id="tsm" style="font-size:13px;margin:6px 0 12px"></div>
 <b style="font-size:14px">その他のタスクを追加</b><input id="tkIn" placeholder="例: 冷ケース2段目の値札確認" onkeydown="if(event.key==='Enter')addTask()"><button class="pri" style="display:block;margin-left:auto;width:auto;min-height:0;height:auto;padding:7px 18px;font-size:13px;border-radius:999px" onclick="addTask()">追加する</button></div>
@@ -649,6 +649,10 @@ function pkRc(){return rcP.map(id=>items.find(x=>x.id===id&&x.s==="need")).filte
 function pkOv(){if(!(scanning&&scanT==="pick"))return;const r=pkRc().slice(0,2);pkq.innerHTML=r.map(pkQ).join("");pkq.style.display=r.length?"block":"none"}
 function adjR(id,d){adj(id,d);pkOv()}
 function pkRecent(){const r=pkRc();if(!r.length)return;listEl.innerHTML=`<div class="item" style="border:2px solid var(--ac)"><div class="loc" style="margin:0 0 4px"><b>直近スキャン</b>(ここで±調整)</div>${r.map(i=>`<div class="row" style="align-items:center"><div class="nm" style="flex:1">${esc(i.n)}</div><div class="pc pcs"><button onclick="adjR(${i.id},-1)">−</button><b>${i.cs||0}</b><button onclick="adjR(${i.id},1)">＋</button></div></div>`).join("")}</div>`+listEl.innerHTML}
+const scT={};
+function scSplit(d){const o=[];let i=0;while(i<d.length){if(d.length-i>=13&&ckd(d.substr(i,13))){o.push(d.substr(i,13));i+=13}else if(d.length-i>=8&&ckd(d.substr(i,8))){o.push(d.substr(i,8));i+=8}else break}return{codes:o,rest:d.slice(i)}}
+function scIn(el,fn){clearTimeout(scT[el.id]);const d=hw(el.value).replace(/\D/g,"");if(!d)return;const r=scSplit(d);if(!r.codes.length)return;scT[el.id]=setTimeout(()=>scFlush(el,fn,false),(r.rest||(r.codes.length===1&&d.length===8))?450:120)}
+function scFlush(el,fn,force){clearTimeout(scT[el.id]);const raw=el.value,d=hw(raw).replace(/\D/g,"");if(!d)return;const r=scSplit(d);if(!r.codes.length){if(force){el.value="";fn(raw)}return}el.value="";r.codes.forEach(c=>fn(c))}
 function pAdd(raw){const c=normJ(raw);if(!c)return;const now=Date.now();if(c===lastP.c&&now-lastP.t<2000){lastP.t=now;return}lastP={c,t:now};arChk(c);let m;
  if(c.length>13||!ckd(c))m="読み取りミスの可能性があります: "+c;
  else{const ms=items.filter(i=>!i.ar&&hasJ(i,c)),it=(cat!=="すべて"&&ms.find(i=>(i.a||"未設定")===cat))||ms[0];
