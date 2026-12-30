@@ -114,7 +114,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 </style>
 </head>
 <body>
-<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 12/27 21:51</div>
+<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 12/31 02:40</div>
 <div class="bar"><i id="pb"></i></div>
 <div class="sum" id="sumw" style="display:none"><span id="s1"></span><span id="s2"></span></div>
 <div class="srch" style="display:none"><span class="qw"><input id="qin" placeholder="商品名・メーカー・バーコード検索" oninput="ovFz=null;q=this.value.trim().toLowerCase();render()" onkeydown="if(event.key==='Enter'&&/^\d{8,14}$/.test(this.value.trim())){scanT='search';got(this.value.trim())}"><button id="qx" class="qx" onclick="clearQ()" aria-label="検索語を消す">×</button></span><button class="ib" onclick="openScan('search')">📷</button></div>
@@ -851,7 +851,7 @@ const odAuto=d=>{const t=jst().d;return d>=t&&d<=addD(t,odLkN()-1)};
 const odLk=d=>odAuto(d)||!!(cfg.lk&&cfg.lk[d]);
 const odLkI=(i,d)=>!!(cfg.lk&&cfg.lk[d])||(odAuto(d)&&(i.od||[]).some(e=>e.d===d&&e.q>0));
 const odBlkI=(i,d)=>odNo(d)||odLkI(i,d);
-function odTog(d){const t=jst().d;if(d<t)return;cfg.nod=cfg.nod||{};cfg.lk=cfg.lk||{};if(cfg.nod[d]){delete cfg.nod[d];cfg.lk[d]=1}else if(cfg.lk[d])delete cfg.lk[d];else cfg.nod[d]=1;[cfg.nod,cfg.lk].forEach(o=>Object.keys(o).forEach(k=>{if(k<t)delete o[k]}));ovFz=null;save();render()}
+function odTog(d){const t=jst().d;if(d<t)return;cfg.nod=cfg.nod||{};cfg.lk=cfg.lk||{};if(cfg.nod[d]){delete cfg.nod[d];cfg.lk[d]=1}else if(cfg.lk[d])delete cfg.lk[d];else cfg.nod[d]=1;[cfg.nod,cfg.lk].forEach(o=>Object.keys(o).forEach(k=>{if(k<t)delete o[k]}));save();render()}
 function setLkd(){const v=prompt("今日から何日分を自動で「確定」にしますか?(0〜7。例: 3 = 今日・明日・明後日)",String(odLkN()));if(v==null)return;const n=Math.round(+String(v).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)));if(!(n>=0&&n<=7)){alert("0〜7の数字を入力してください");return}cfg.lkd=n;save();render()}
 function togOdr(){cfg.odh=!cfg.odh;save();render()}
 const odRcN=()=>{const n=Math.round(+cfg.rcd);return n>=1&&n<=60?n:14};
