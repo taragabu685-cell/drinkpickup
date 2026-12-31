@@ -114,12 +114,12 @@ input,select,textarea{font-size:16px;font-family:inherit}
 </style>
 </head>
 <body>
-<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 01/01 01:07</div>
+<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 01/01 01:53</div>
 <div class="bar"><i id="pb"></i></div>
 <div class="sum" id="sumw" style="display:none"><span id="s1"></span><span id="s2"></span></div>
 <div class="srch" style="display:none"><span class="qw"><input id="qin" placeholder="商品名・メーカー・バーコード検索" oninput="qNum(this);ovFz=null;q=this.value.trim().toLowerCase();render()" oncompositionend="qNum(this)" onkeydown="if(event.key==='Enter'||event.keyCode===13)qEnter(this)"><button id="qx" class="qx" onclick="clearQ()" aria-label="検索語を消す">×</button></span><button class="ib" onclick="openScan('search')">📷</button></div>
 <div id="frw" style="display:none;margin:-2px 0 8px"><button class="sec" onclick="resetF()" style="color:var(--ac)">絞り込みをすべてリセット(検索・売り場・メーカー)</button></div>
-<div id="stk"><div id="wsB" style="display:none;margin:0 0 6px;padding:5px 10px;border-radius:8px;background:#fff3bf;color:#5c3d00;font-size:13px;font-weight:700"></div><div class="tabs"><button id="t0" class="on" onclick="tab(0)">売場巡回</button><button id="t2" onclick="tab(2)">倉庫ピック</button><button id="t4" onclick="tab(4)">タスク</button><button id="t9" onclick="tab(9)">グループ</button><button id="t10" onclick="tab(10)">値札</button><button id="t5" onclick="tab(5)">スキャン</button><button id="t6" onclick="tab(6)">指数</button><button id="t8" onclick="tab(8)">在庫過多</button><button id="t7" onclick="tab(7)">ツール</button><button id="t3" onclick="tab(3)">メモ</button></div>
+<div id="stk"><div id="wsB" style="display:none;margin:0 0 6px;padding:5px 10px;border-radius:8px;background:#fff3bf;color:#5c3d00;font-size:13px;font-weight:700"></div><div class="tabs"><button id="t0" class="on" onclick="tab(0)">売場巡回</button><button id="t2" onclick="tab(2)">倉庫ピック</button><button id="t4" onclick="tab(4)">タスク</button><button id="t9" onclick="tab(9)">グループ</button><button id="t10" onclick="tab(10)">値札</button><button id="t11" onclick="tab(11)">JAN検索</button><button id="t5" onclick="tab(5)">スキャン</button><button id="t6" onclick="tab(6)">指数</button><button id="t8" onclick="tab(8)">在庫過多</button><button id="t7" onclick="tab(7)">ツール</button><button id="t3" onclick="tab(3)">メモ</button></div>
 <div class="chips" id="chips"></div><div class="chips" id="sfl" style="display:none"></div></div>
 <button class="pri g" id="bkT" style="margin:0 0 8px;display:none" onclick="togBulk()">区分を一括変更</button>
 <div class="add" id="sForm" style="display:none;margin:0 0 10px">
@@ -240,7 +240,7 @@ try{let r=localStorage.getItem(KEY);if(r){const d=JSON.parse(r);items=d.items.ma
 function save(){items.forEach(i=>{if(i.s!=="need"&&i.pd)i.pd=false});try{localStorage.setItem(KEY,JSON.stringify({items,areas,memos,tasks,groups,jstock,posts,cfg}))}catch(e){}}
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const ORD={need:0,"":1,out:2,done:3};
-function tab(v){if(v===8)ovFz=null;view=v;o1=-1;j1=-1;if(v!==0)bulk=false;t0.className=v?"":"on";t2.className=v===2?"on":"";t3.className=v===3?"on":"";t4.className=v===4?"on":"";t5.className=v===5?"on":"";t6.className=v===6?"on":"";t7.className=v===7?"on":"";t8.className=v===8?"on":"";t9.className=v===9?"on":"";t10.className=v===10?"on":"";render();try{document.getElementById("t"+v).scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}}
+function tab(v){if(v===8)ovFz=null;view=v;o1=-1;j1=-1;if(v!==0)bulk=false;t0.className=v?"":"on";t2.className=v===2?"on":"";t3.className=v===3?"on":"";t4.className=v===4?"on":"";t5.className=v===5?"on":"";t6.className=v===6?"on":"";t7.className=v===7?"on":"";t8.className=v===8?"on":"";t9.className=v===9?"on":"";t10.className=v===10?"on":"";t11.className=v===11?"on":"";render();try{document.getElementById("t"+v).scrollIntoView({inline:"nearest",block:"nearest"})}catch(e){}}
 function setCat(i){cat=cl[i];ovFz=null;render()}
 function wdL(d){const m=String(d).match(/^(\d{4})-(\d\d)-(\d\d)$/);if(!m)return d;return (+m[1]===new Date().getFullYear()?"":m[1]+"/")+(+m[2])+"/"+(+m[3])}
 function pdate(v){v=hw(String(v||"")).trim();let m=v.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);if(m)return m[1]+"-"+m[2].padStart(2,"0")+"-"+m[3].padStart(2,"0");m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})$/);if(m){const n=new Date();let y=n.getFullYear();if(new Date(y,m[1]-1,m[2])>n)y--;return y+"-"+String(m[1]).padStart(2,"0")+"-"+String(m[2]).padStart(2,"0")}return ""}
@@ -267,7 +267,7 @@ function submitItem(){const n=fN.value.trim();if(!n)return;const jan=normJ(fJan.
  if(cj&&items.some(x=>hasJ(x,cj)&&!ign(x))&&!confirm("同じケースJANの商品が登録済みです。登録しますか?"))return;
  const o={n,mk:fMk.value.trim(),jan,cj,a:fA.value,sh:fSh.value.trim(),pk:Number(fPk.value)||0,sr:fSr.value.trim()};
  if(editId){const it=items.find(x=>x.id===editId);Object.assign(it,o);if(it.g)items.filter(x=>x.g===it.g&&x!==it).forEach(x=>{x.n=o.n;x.mk=o.mk;x.jan=o.jan;x.cj=o.cj;x.pk=o.pk;x.sr=o.sr})}
- else{const ni={id:Date.now(),...o,s:pickReg?"need":"",cs:pickReg?1:0,pd:pickReg&&formPd,m:"",g:"",ph:formPh};if(dupFrom){const sc=items.find(x=>x.id===dupFrom);if(sc){sc.g=sc.g||"g"+Date.now();ni.g=sc.g}}items.push(ni)}
+ else{const ni={id:Date.now(),...o,s:pickReg?"need":"",cs:pickReg?1:0,pd:pickReg&&formPd,m:"",g:"",ph:formPh};if(dupFrom){const sc=items.find(x=>x.id===dupFrom);if(sc){sc.g=sc.g||"g"+Date.now();ni.g=sc.g}}items.push(ni);if(jq&&jq.jan&&jq.jan===jan)jq=jqNew()}
  relink();closeForm();pruneJ();save();render()}
 function addArea(){const n=(prompt("追加する売り場の名前")||"").trim();if(n&&!areas.includes(n)){areas.push(n);save();render()}}
 function fillRn(){const ko=raO.value,ks=shO.value,vs=[...new Set(items.map(i=>i.sh).filter(Boolean))].sort((a,b)=>shK(a).localeCompare(shK(b)));
@@ -298,6 +298,7 @@ function render(){
  sumw.style.display=view===2?"flex":"none";s1.textContent=`未確認 ${un} ／ 要補充 ${need}`;s2.textContent=`ピック済 ${done}`;if(view===2){const nd=items.filter(i=>i.s==="need");s1.textContent=`ピック ${nd.length}品`;s2.textContent=`合計 ${nd.reduce((s,i)=>s+(i.cs||0),0)}ケース`}
  if(view===9){listEl.innerHTML=gH();return}
  if(view===10){listEl.innerHTML=tgH();return}
+ if(view===11){listEl.innerHTML=jqH();return}
  if(view===7){listEl.innerHTML=`<div class="add" style="margin-top:0"><b style="font-size:14px">区分の一括変更</b><div style="font-size:12px;color:var(--sub);margin:4px 0">売場巡回の一覧で商品にチェックを付けて、区分と売り場をまとめて変更します。終わったら、画面下のバーの「終了」を押します。</div><button class="pri" onclick="startBulk()">一括変更を始める</button></div>`;return}
  if(view===6){phb.textContent=phOn?"← 指数の一覧に戻る":"📋 投稿履歴("+posts.length+"件)";if(phOn){listEl.innerHTML=phH();return}cr.value=cfg.rate;cd.value=cfg.rd;const seen={};
   const L=items.filter(i=>!i.ar).filter(i=>pxAny(i)&&(!pxE||i.pxn==null)&&(!wdE||wdOld(i))&&(cat==="すべて"||(i.a||"未設定")===cat)&&(!q||(i.n+i.mk+i.jan+i.cj+i.sr).toLowerCase().includes(q))).filter(i=>{if(i.g){if(seen[i.g])return false;seen[i.g]=1}return true});
@@ -414,6 +415,36 @@ function tgAdd(){const c=tgCur;if(!c)return;if(!(c.mk||"").trim())c.mk=tgKm(c.n)
 function tgDel(id){if(!confirm("この値札を一覧から削除しますか?"))return;tgs=tgs.filter(t=>t.id!==id);tgSave();render()}
 function tgClear(){if(!confirm("値札の一覧をすべて削除しますか?"))return;tgs=[];tgSave();render()}
 function tgBt(id){tgBc[id]=!tgBc[id];render()}
+const jqNew=()=>({jan:"",mk:"",n:"",sr:"",src:[],busy:false,msg:"",res:false,it:null});
+let jq=jqNew();
+const JQP=j=>"JANコード "+j+" の商品を、ウェブ検索で調べて特定してください。見つかった場合だけ、次の1行の形式で返答してください。\nメーカー名|商品名|シリーズ名\n商品名は容量を含めます。シリーズ名は、同じ銘柄で味や種類違いがある場合だけ入れ(例: 伊右衛門)、なければ空にします。検索結果から確認できないときは推測せず「不明」とだけ返答してください。説明は不要です。";
+async function jqAi(j){const p=JQP(j);let text="",src=[];
+ if(AI.p==="g"){const r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(AI.gm)+":generateContent",{method:"POST",headers:{"content-type":"application/json","x-goog-api-key":AI.gk},body:JSON.stringify({contents:[{parts:[{text:p}]}],tools:[{google_search:{}}],generationConfig:{temperature:0,maxOutputTokens:800}})});
+  const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error((o.error&&o.error.message)||("HTTP "+r.status));const cd=(o.candidates||[])[0]||{};text=((cd.content&&cd.content.parts)||[]).map(x=>x.text||"").join("");src=(((cd.groundingMetadata||{}).groundingChunks)||[]).map(x=>x.web).filter(Boolean).map(w=>({u:w.uri,t:w.title||""}))}
+ else{const r=await fetch("https://api.anthropic.com/v1/messages",{method:"POST",headers:{"content-type":"application/json","x-api-key":AI.ck,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model:AI.cm,max_tokens:800,tools:[{type:"web_search_20250305",name:"web_search",max_uses:3}],messages:[{role:"user",content:p}]})});
+  const o=await r.json().catch(()=>({}));if(!r.ok)throw new Error((o.error&&o.error.message)||("HTTP "+r.status));
+  (o.content||[]).forEach(b=>{if(b.type==="text"){text+=(text?"\n":"")+(b.text||"");(b.citations||[]).forEach(c=>{if(c.url)src.push({u:c.url,t:c.title||""})})}else if(b.type==="web_search_tool_result"&&Array.isArray(b.content))b.content.forEach(c=>{if(c.url)src.push({u:c.url,t:c.title||""})})})}
+ const seen={};src=src.filter(x=>/^https?:\/\//.test(x.u)&&!seen[x.u]&&(seen[x.u]=1)).slice(0,4);return{text,src}}
+function jqParse(t){const ln=String(t||"").split(/\r?\n/).map(x=>x.replace(/[*`]/g,"").trim()).find(l=>(l.match(/[|｜]/g)||[]).length>=2);if(!ln)return null;const a=ln.split(/[|｜]/).map(x=>x.trim());if(!a[1])return null;return{mk:a[0],n:a[1],sr:a[2]||""}}
+const jqSr=n=>{let b="";items.forEach(i=>{if(i.sr&&i.sr.length>=2&&i.sr.length>b.length&&n.includes(i.sr))b=i.sr});return b};
+async function jqGo(raw,force){const j=normJ(raw),dl=hw(String(raw||"")).replace(/\D/g,"").length;if(!j||!(dl===8||dl>=12)||!((j.length===13||j.length===8)&&ckd(j))){jq=Object.assign(jqNew(),{jan:String(raw||"").trim(),msg:"JANコード(13桁または8桁)を正しく入力してください"});render();return}
+ const it=tgIt(j);jq=Object.assign(jqNew(),{jan:j,it});if(it){jq.msg="このバーコードは、アプリに登録済みです。";render();return}
+ const pn=force?"":tgName(j);if(pn){jq.n=pn;jq.mk=tgMk(j);jq.sr=jqSr(pn);jq.res=true;jq.msg="値札の履歴から入力しました。内容を確認してください(AIで調べ直すこともできます)";render();return}
+ if(!aiOn()){jq.msg="外部API(AI)が未設定です。下の「外部API(AI)の設定」でキーを入力してください";render();return}
+ const my=jq;my.busy=true;my.msg="外部API("+(AI.p==="g"?"Gemini":"Claude")+")でウェブ検索しています…";render();
+ try{const r=await jqAi(j);if(jq!==my)return;const o=jqParse(r.text);my.busy=false;my.src=r.src;my.res=true;
+  if(o){my.mk=o.mk||tgKm(o.n);my.n=o.n;my.sr=o.sr||jqSr(o.n);my.msg="ウェブ検索の結果を入力しました。間違いがないか確認・修正してから登録してください"}
+  else my.msg="ウェブ上で、この商品を確認できませんでした。手入力して登録することもできます";render()}
+ catch(e){if(jq!==my)return;my.busy=false;my.res=true;my.msg="検索に失敗しました: "+(e&&e.message||e)+"。手入力して登録することもできます";render()}}
+function jqReg(){const c=jq;if(!c.jan||!c.n.trim()){c.msg="商品名を入力してください";render();return}clearForm();fN.value=c.n.trim();fMk.value=(c.mk||"").trim();fJan.value=c.jan;fSr.value=(c.sr||"").trim();ft.textContent="商品を追加(JAN検索の結果。区分などを選んでください)";openForm()}
+function jqCancel(){jq=jqNew();render()}
+function jqH(){const c=jq,lk=(c.src||[]).map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener" style="display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.t||x.u)}</a>`).join("");
+ const st='style="width:100%;box-sizing:border-box;padding:12px;font-size:16px;margin:4px 0;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"';
+ return `<div class="item"><div class="loc" style="margin:0 0 6px">JANコードを入力かスキャンすると、AIがウェブで検索して、メーカー名・商品名・シリーズ名を入力します。結果を確認・修正してから、商品として登録できます(AIの検索は、無料枠を超えると料金がかかる場合があります)</div>
+ <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px"><input id="jqJ" inputmode="numeric" lang="en" autocomplete="off" placeholder="JAN(13桁/8桁)" value="${esc(c.jan)}" oninput="scIn(this,jqGo)" oncompositionend="scIn(this,jqGo)" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();scFlush(this,jqGo,true)}" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:16px;padding:10px"><button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('jq')">📷 カメラでスキャン</button></div>
+ <div class="row" style="margin-top:6px"><button class="pri" style="width:auto;padding:8px 16px;margin:0" ${c.busy?"disabled":""} onclick="jqGo(document.getElementById('jqJ').value)">${c.busy?"検索中…":"AIで検索"}</button></div>
+ ${c.msg?`<div class="loc" style="margin:6px 0;color:${c.it?"#2b8a3e":"var(--sub)"}">${esc(c.msg)}${c.it?" 「"+esc(c.it.n)+"」":""}</div>`:""}
+ ${c.res?`<input placeholder="メーカー名" list="mks" value="${esc(c.mk)}" oninput="jq.mk=this.value" ${st}><input placeholder="商品名(容量を含む)" value="${esc(c.n)}" oninput="jq.n=this.value" ${st}><input placeholder="シリーズ名(例: 伊右衛門)" list="srs" value="${esc(c.sr)}" oninput="jq.sr=this.value" ${st}>${lk?`<div class="loc" style="margin:4px 0 2px">参考にしたページ(正しいか確認してください)</div>${lk}`:""}<div class="row" style="margin-top:8px"><button class="sec" onclick="jqCancel()">やめる</button><button class="sec" ${aiOn()&&!c.busy?"":"disabled"} onclick="jqGo(jq.jan,true)">AIで調べ直す</button><button class="pri" style="width:auto;padding:8px 16px;margin:0" onclick="jqReg()">商品として登録</button></div>`:""}</div>${aiPanel()}`}
 function tgReg(id){const t=tgs.find(x=>x.id===id);if(!t)return;clearForm();fN.value=t.n;fMk.value=t.mk||"";fJan.value=t.jan;formPh=t.img||"";pickReg=true;formPd=!!t.pd;ft.textContent="商品を追加(値札の写真は商品カードに保存されます。登録するとそのままピックリストに入ります)";openForm()}
 function tgPd(id){const t=tgs.find(x=>x.id===id);if(!t)return;t.pd=!t.pd;tgSave();render()}
 function tgPdDel(){const n=tgs.filter(t=>t.pd).length;if(!n){alert("ピック済の値札がありません");return}if(!confirm("ピック済の値札 "+n+"件を一覧から削除しますか?"))return;tgs=tgs.filter(t=>!t.pd);tgSave();render()}
@@ -1009,7 +1040,7 @@ async function openScan(t){scanT=t;ov.style.display="flex";pkq.style.display="no
  else if(window.ZXing){try{zr=new ZXing.BrowserMultiFormatReader();zr.decodeFromVideoElement(vid,r=>{if(r&&scanning)got(r.getText())})}catch(e){sm.textContent="スキャンに失敗しました。手入力してください。"}}
  else sm.textContent="この端末ではスキャンできません。手入力してください。"}
 function closeScan(){scanning=false;try{zr&&zr.reset()}catch(e){}zr=null;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}ov.style.display="none";pkq.style.display="none"}
-function got(code){const t=scanT;if(t==="grp"||(view===9&&t==="search")){gScan(code);return}if(t==="task"||(view===4&&t==="search")){tAdd(code);return}if(t==="pick"||(view===2&&t==="search")){pAdd(code);return}if(t==="stock"||(view===5&&t==="search")){jAdd(code);return}if(scanning){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}closeScan();
+function got(code){const t=scanT;if(t==="jq"){closeScan();jqGo(code);return}if(t==="grp"||(view===9&&t==="search")){gScan(code);return}if(t==="task"||(view===4&&t==="search")){tAdd(code);return}if(t==="pick"||(view===2&&t==="search")){pAdd(code);return}if(t==="stock"||(view===5&&t==="search")){jAdd(code);return}if(scanning){try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}closeScan();
  if(t==="form"){fJan.value=code;return}
  if(t==="formc"){fCj.value=code;return}
  if(view===8){q=normJ(code);qin.value=q;render();return}
