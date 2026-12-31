@@ -114,10 +114,10 @@ input,select,textarea{font-size:16px;font-family:inherit}
 </style>
 </head>
 <body>
-<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 12/31 02:40</div>
+<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 01/01 01:07</div>
 <div class="bar"><i id="pb"></i></div>
 <div class="sum" id="sumw" style="display:none"><span id="s1"></span><span id="s2"></span></div>
-<div class="srch" style="display:none"><span class="qw"><input id="qin" placeholder="商品名・メーカー・バーコード検索" oninput="ovFz=null;q=this.value.trim().toLowerCase();render()" onkeydown="if(event.key==='Enter'&&/^\d{8,14}$/.test(this.value.trim())){scanT='search';got(this.value.trim())}"><button id="qx" class="qx" onclick="clearQ()" aria-label="検索語を消す">×</button></span><button class="ib" onclick="openScan('search')">📷</button></div>
+<div class="srch" style="display:none"><span class="qw"><input id="qin" placeholder="商品名・メーカー・バーコード検索" oninput="qNum(this);ovFz=null;q=this.value.trim().toLowerCase();render()" oncompositionend="qNum(this)" onkeydown="if(event.key==='Enter'||event.keyCode===13)qEnter(this)"><button id="qx" class="qx" onclick="clearQ()" aria-label="検索語を消す">×</button></span><button class="ib" onclick="openScan('search')">📷</button></div>
 <div id="frw" style="display:none;margin:-2px 0 8px"><button class="sec" onclick="resetF()" style="color:var(--ac)">絞り込みをすべてリセット(検索・売り場・メーカー)</button></div>
 <div id="stk"><div id="wsB" style="display:none;margin:0 0 6px;padding:5px 10px;border-radius:8px;background:#fff3bf;color:#5c3d00;font-size:13px;font-weight:700"></div><div class="tabs"><button id="t0" class="on" onclick="tab(0)">売場巡回</button><button id="t2" onclick="tab(2)">倉庫ピック</button><button id="t4" onclick="tab(4)">タスク</button><button id="t9" onclick="tab(9)">グループ</button><button id="t10" onclick="tab(10)">値札</button><button id="t5" onclick="tab(5)">スキャン</button><button id="t6" onclick="tab(6)">指数</button><button id="t8" onclick="tab(8)">在庫過多</button><button id="t7" onclick="tab(7)">ツール</button><button id="t3" onclick="tab(3)">メモ</button></div>
 <div class="chips" id="chips"></div><div class="chips" id="sfl" style="display:none"></div></div>
@@ -649,10 +649,12 @@ function pkRc(){return rcP.map(id=>items.find(x=>x.id===id&&x.s==="need")).filte
 function pkOv(){if(!(scanning&&scanT==="pick"))return;const r=pkRc().slice(0,2);pkq.innerHTML=r.map(pkQ).join("");pkq.style.display=r.length?"block":"none"}
 function adjR(id,d){adj(id,d);pkOv()}
 function pkRecent(){const r=pkRc();if(!r.length)return;listEl.innerHTML=`<div class="item" style="border:2px solid var(--ac)"><div class="loc" style="margin:0 0 4px"><b>直近スキャン</b>(ここで±調整)</div>${r.map(i=>`<div class="row" style="align-items:center"><div class="nm" style="flex:1">${esc(i.n)}</div><div class="pc pcs"><button onclick="adjR(${i.id},-1)">−</button><b>${i.cs||0}</b><button onclick="adjR(${i.id},1)">＋</button></div></div>`).join("")}</div>`+listEl.innerHTML}
+function qNum(el){const v=el.value;if(/[０-９]/.test(v)&&/^[０-９0-9\s]+$/.test(v))el.value=hw(v)}
+function qEnter(el){const d=hw(el.value).replace(/\s/g,"");if(!/^\d+$/.test(d))return;let c=d;if(d.length>14){const r=scSplit(d);if(r.codes.length&&!r.rest)c=r.codes[r.codes.length-1]}if(/^\d{8,14}$/.test(c)){el.value=c;q=c.toLowerCase();scanT='search';got(c)}}
 const scT={};
 function scSplit(d){const o=[];let i=0;while(i<d.length){if(d.length-i>=13&&ckd(d.substr(i,13))){o.push(d.substr(i,13));i+=13}else if(d.length-i>=8&&ckd(d.substr(i,8))){o.push(d.substr(i,8));i+=8}else break}return{codes:o,rest:d.slice(i)}}
-function scIn(el,fn){clearTimeout(scT[el.id]);const d=hw(el.value).replace(/\D/g,"");if(!d)return;const r=scSplit(d);if(!r.codes.length)return;scT[el.id]=setTimeout(()=>scFlush(el,fn,false),(r.rest||(r.codes.length===1&&d.length===8))?450:120)}
-function scFlush(el,fn,force){clearTimeout(scT[el.id]);const raw=el.value,d=hw(raw).replace(/\D/g,"");if(!d)return;const r=scSplit(d);if(!r.codes.length){if(force){el.value="";fn(raw)}return}el.value="";r.codes.forEach(c=>fn(c))}
+function scIn(el,fn){clearTimeout(scT[el.id]);const d=hw(el.value).replace(/\D/g,"");if(!d)return;const r=scSplit(d);if(!r.codes.length||r.rest)return;scT[el.id]=setTimeout(()=>scFlush(el,fn,false),(r.codes.length===1&&d.length===8)?450:120)}
+function scFlush(el,fn,force){clearTimeout(scT[el.id]);const raw=el.value,d=hw(raw).replace(/\D/g,"");if(!d)return;const r=scSplit(d);if(!r.codes.length||r.rest){if(force){el.value="";fn(raw)}return}el.value="";r.codes.forEach(c=>fn(c))}
 function pAdd(raw){const c=normJ(raw);if(!c)return;const now=Date.now();if(c===lastP.c&&now-lastP.t<2000){lastP.t=now;return}lastP={c,t:now};arChk(c);let m;
  if(c.length>13||!ckd(c))m="読み取りミスの可能性があります: "+c;
  else{const ms=items.filter(i=>!i.ar&&hasJ(i,c)),it=(cat!=="すべて"&&ms.find(i=>(i.a||"未設定")===cat))||ms[0];
