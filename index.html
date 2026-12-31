@@ -114,7 +114,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 </style>
 </head>
 <body>
-<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 01/01 02:21</div>
+<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 01/01 02:58</div>
 <div class="bar"><i id="pb"></i></div>
 <div class="sum" id="sumw" style="display:none"><span id="s1"></span><span id="s2"></span></div>
 <div class="srch" style="display:none"><span class="qw"><input id="qin" placeholder="商品名・メーカー・バーコード検索" oninput="qNum(this);ovFz=null;q=this.value.trim().toLowerCase();render()" oncompositionend="qNum(this)" onkeydown="if(event.key==='Enter'||event.keyCode===13)qEnter(this)"><button id="qx" class="qx" onclick="clearQ()" aria-label="検索語を消す">×</button></span><button class="ib" onclick="openScan('search')">📷</button></div>
@@ -267,8 +267,8 @@ function submitItem(){const n=fN.value.trim();if(!n)return;const jan=normJ(fJan.
  if(cj&&items.some(x=>hasJ(x,cj)&&!ign(x))&&!confirm("同じケースJANの商品が登録済みです。登録しますか?"))return;
  const o={n,mk:fMk.value.trim(),jan,cj,a:fA.value,sh:fSh.value.trim(),pk:Number(fPk.value)||0,sr:fSr.value.trim()};
  if(editId){const it=items.find(x=>x.id===editId);Object.assign(it,o);if(it.g)items.filter(x=>x.g===it.g&&x!==it).forEach(x=>{x.n=o.n;x.mk=o.mk;x.jan=o.jan;x.cj=o.cj;x.pk=o.pk;x.sr=o.sr})}
- else{const ni={id:Date.now(),...o,s:pickReg?"need":"",cs:pickReg?1:0,pd:pickReg&&formPd,m:"",g:"",ph:formPh};if(dupFrom){const sc=items.find(x=>x.id===dupFrom);if(sc){sc.g=sc.g||"g"+Date.now();ni.g=sc.g}}items.push(ni);if(jq&&jq.jan&&jq.jan===jan)jq=jqNew()}
- relink();closeForm();pruneJ();save();render()}
+ else{const ni={id:Date.now(),...o,s:pickReg?"need":"",cs:pickReg?1:0,pd:pickReg&&formPd,m:"",g:"",ph:formPh};if(dupFrom){const sc=items.find(x=>x.id===dupFrom);if(sc){sc.g=sc.g||"g"+Date.now();ni.g=sc.g}}items.push(ni);if(jq&&jq.jan&&jq.jan===jan){if(jqPk===jan){jqBk=true;jqPk=""}jq=jqNew()}}
+ relink();closeForm();pruneJ();save();render();if(jqBk){jqBk=false;pmT="登録してピックしました: "+n;tab(2)}}
 function addArea(){const n=(prompt("追加する売り場の名前")||"").trim();if(n&&!areas.includes(n)){areas.push(n);save();render()}}
 function fillRn(){const ko=raO.value,ks=shO.value,vs=[...new Set(items.map(i=>i.sh).filter(Boolean))].sort((a,b)=>shK(a).localeCompare(shK(b)));
  raO.innerHTML=`<option value="">変える売り場を選ぶ</option>`+areas.map(a=>`<option value="${esc(a)}">${esc(a)}</option>`).join("");raO.value=areas.includes(ko)?ko:"";
@@ -416,7 +416,7 @@ function tgDel(id){if(!confirm("この値札を一覧から削除しますか?")
 function tgClear(){if(!confirm("値札の一覧をすべて削除しますか?"))return;tgs=[];tgSave();render()}
 function tgBt(id){tgBc[id]=!tgBc[id];render()}
 const jqNew=()=>({jan:"",mk:"",n:"",sr:"",src:[],busy:false,msg:"",res:false,it:null,upd:0});
-let jq=jqNew();
+let jq=jqNew(),jqPk="",jqBk=false;
 const JQP=j=>"JANコード "+j+" の商品を、ウェブ検索で調べて特定してください。見つかった場合だけ、次の1行の形式で返答してください。\nメーカー名|商品名|シリーズ名\n商品名は容量を含めます。シリーズ名は、同じ銘柄で味や種類違いがある場合だけ入れ(例: 伊右衛門)、なければ空にします。検索結果から確認できないときは推測せず「不明」とだけ返答してください。説明は不要です。";
 const JQP2=j=>"JANコード "+j+" の商品について、あなたが知っている範囲で、次の1行の形式で返答してください。\nメーカー名|商品名|シリーズ名\n商品名は容量を含めます。シリーズ名は、同じ銘柄で味や種類違いがある場合だけ入れ、なければ空にします。確実に分かるときだけ答え、少しでも不確かなら推測せず「不明」とだけ返答してください。説明は不要です。";
 async function jqAi(j,nw){const p=nw?JQP2(j):JQP(j);let text="",src=[];
@@ -437,11 +437,12 @@ async function jqGo(raw,force,upd,nw){const u=upd!==undefined?upd:(force?jq.upd:
   if(o){my.mk=o.mk||tgKm(o.n);my.n=o.n;my.sr=o.sr||jqSr(o.n);my.msg=nw?"ウェブ検索なしの推測です。間違いが多いので、必ず確認・修正してから登録してください":"ウェブ検索の結果を入力しました。間違いがないか確認・修正してから登録してください"}
   else my.msg=nw?"AIの知識では分かりませんでした。手入力して登録することもできます":"ウェブ上で、この商品を確認できませんでした。手入力して登録することもできます";render()}
  catch(e){if(jq!==my)return;my.busy=false;my.res=true;const em=String(e&&e.message||e);my.msg=(AI.p==="g"&&!nw&&/quota|RESOURCE_EXHAUSTED|429/i.test(em))?"Geminiの無料プランでは、ウェブ検索(Google検索)を使えません。Google AI Studioで課金設定(有料プラン)にすると、月5,000回まで無料で使えます。または、下の「ウェブ検索なしで調べる」で試せます(間違いが多くなります)":"検索に失敗しました: "+em+"。手入力して登録することもできます";render()}}
-function jqItem(id){const i=items.find(x=>x.id===id);if(!i||!i.jan){alert("この商品にはバーコードが登録されていません");return}tab(11);jqGo(i.jan,true,id)}
+function jqItem(id){jqPk="";const i=items.find(x=>x.id===id);if(!i||!i.jan){alert("この商品にはバーコードが登録されていません");return}tab(11);jqGo(i.jan,true,id)}
 function jqUpd(){const c=jq,i=items.find(x=>x.id===c.upd);if(!i){c.upd=0;c.msg="更新する商品が見つかりません";render();return}if(!(c.n||"").trim()){c.msg="商品名を入力してください";render();return}
  const n=c.n.trim(),m=(c.mk||"").trim(),r=(c.sr||"").trim();i.n=n;i.mk=m;i.sr=r;if(i.g)items.filter(x=>x.g===i.g&&x!==i).forEach(x=>{x.n=n;x.mk=m;x.sr=r});save();jq=jqNew();hlIds=[i.id];xo[i.id]=true;if(cat!=="すべて"&&(i.a||"未設定")!==cat)cat="すべて";q="";qin.value="";tab(0);jumpHl()}
-function jqReg(){const c=jq;if(!c.jan||!c.n.trim()){c.msg="商品名を入力してください";render();return}clearForm();fN.value=c.n.trim();fMk.value=(c.mk||"").trim();fJan.value=c.jan;fSr.value=(c.sr||"").trim();ft.textContent="商品を追加(JAN検索の結果。区分などを選んでください)";openForm()}
-function jqCancel(){jq=jqNew();render()}
+function jqReg(){const c=jq;if(!c.jan||!c.n.trim()){c.msg="商品名を入力してください";render();return}clearForm();fN.value=c.n.trim();fMk.value=(c.mk||"").trim();fJan.value=c.jan;fSr.value=(c.sr||"").trim();const pk=jqPk===c.jan;if(pk){pickReg=true;if(cat!=="すべて"&&cat!=="未設定")fA.value=cat}ft.textContent=pk?"商品を追加(JAN検索の結果。区分などを選んでください。登録するとそのままピックリストに入ります)":"商品を追加(JAN検索の結果。区分などを選んでください)";openForm()}
+function jqPick(c){if(scanning)closeScan();jqPk=c;pmT="";tab(11);jqGo(c)}
+function jqCancel(){const b=!!jqPk;jq=jqNew();jqPk="";if(b)tab(2);else render()}
 function jqH(){const c=jq,lk=(c.src||[]).map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener" style="display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.t||x.u)}</a>`).join("");
  const st='style="width:100%;box-sizing:border-box;padding:12px;font-size:16px;margin:4px 0;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx)"';
  return `<div class="item">${c.upd&&items.find(x=>x.id===c.upd)?(i=>`<div class="loc" style="margin:0 0 6px;color:#e8590c"><b>商品カードの更新:</b> 現在の登録 「${esc(i.n)}」${i.mk?" / "+esc(i.mk):""}${i.sr?" / シリーズ "+esc(i.sr):""}</div>`)(items.find(x=>x.id===c.upd)):""}<div class="loc" style="margin:0 0 6px">JANコードを入力かスキャンすると、AIがウェブで検索して、メーカー名・商品名・シリーズ名を入力します。結果を確認・修正してから、商品として登録できます(AIの検索は、無料枠を超えると料金がかかる場合があります)</div>
@@ -693,7 +694,8 @@ function scFlush(el,fn,force){clearTimeout(scT[el.id]);const raw=el.value,d=hw(r
 function pAdd(raw){const c=normJ(raw);if(!c)return;const now=Date.now();if(c===lastP.c&&now-lastP.t<2000){lastP.t=now;return}lastP={c,t:now};arChk(c);let m;
  if(c.length>13||!ckd(c))m="読み取りミスの可能性があります: "+c;
  else{const ms=items.filter(i=>!i.ar&&hasJ(i,c)),it=(cat!=="すべて"&&ms.find(i=>(i.a||"未設定")===cat))||ms[0];
-  if(!it){if(confirm("未登録のバーコードです("+c+")。"+(cat!=="すべて"?"「"+cat+"」に":"")+"商品として登録しますか?\n(登録するとそのままピックリストに入ります。キャンセルするとJANストックに入れます)")){if(scanning)closeScan();clearForm();pickReg=true;fJan.value=c;if(cat!=="すべて"&&cat!=="未設定")fA.value=cat;openForm();fN.focus();pmT="登録中: "+c;if(view===2)render();return}
+  if(!it){if(aiOn()&&confirm("未登録のバーコードです("+c+")。\nJAN検索(AI)で商品名を調べて登録しますか?\n(登録するとそのままピックリストに入ります。キャンセルすると、他の方法を選べます)")){jqPick(c);return}
+  if(confirm("未登録のバーコードです("+c+")。"+(cat!=="すべて"?"「"+cat+"」に":"")+"商品として登録しますか?\n(登録するとそのままピックリストに入ります。キャンセルするとJANストックに入れます)")){if(scanning)closeScan();clearForm();pickReg=true;fJan.value=c;if(cat!=="すべて"&&cat!=="未設定")fA.value=cat;openForm();fN.focus();pmT="登録中: "+c;if(view===2)render();return}
    if(confirm("プライス(値札)の写真を撮りますか?\n(撮った写真はこの画面の「値札」の欄に残り、ピックできます。キャンセルするとJANストックに入れます)")){if(scanning)closeScan();pTgJ=c;pmT="未登録: "+c+"。下の「プライスを撮る」ボタンを押してください";if(view===2)render();return}
    if(!jstock.includes(c)){jstock.unshift(c);save()}m="未登録のJANです: "+c+"(JANストックに入れました)"}
   else if(cat!=="すべて"&&!ms.some(i=>(i.a||"未設定")===cat)&&confirm("「"+it.n+"」は「"+[...new Set(ms.map(i=>i.a||"未設定"))].join("・")+"」に登録されています。\n「"+cat+"」にも追加展開しますか?\n(キャンセルすると、登録のある売り場の商品をピックします)")){if(scanning)closeScan();edit(it.id);dupPlace();if(cat!=="未設定")fA.value=cat;pickReg=true;pmT="展開中: "+it.n;if(view===2)render();return}
