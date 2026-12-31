@@ -114,7 +114,7 @@ input,select,textarea{font-size:16px;font-family:inherit}
 </style>
 </head>
 <body>
-<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 01/01 02:58</div>
+<div id="bVer" style="position:fixed;top:1px;right:4px;z-index:9999;font-size:9px;line-height:1;color:#868e96;opacity:.7;pointer-events:none">更新 01/01 03:59</div>
 <div class="bar"><i id="pb"></i></div>
 <div class="sum" id="sumw" style="display:none"><span id="s1"></span><span id="s2"></span></div>
 <div class="srch" style="display:none"><span class="qw"><input id="qin" placeholder="商品名・メーカー・バーコード検索" oninput="qNum(this);ovFz=null;q=this.value.trim().toLowerCase();render()" oncompositionend="qNum(this)" onkeydown="if(event.key==='Enter'||event.keyCode===13)qEnter(this)"><button id="qx" class="qx" onclick="clearQ()" aria-label="検索語を消す">×</button></span><button class="ib" onclick="openScan('search')">📷</button></div>
@@ -441,6 +441,7 @@ function jqItem(id){jqPk="";const i=items.find(x=>x.id===id);if(!i||!i.jan){aler
 function jqUpd(){const c=jq,i=items.find(x=>x.id===c.upd);if(!i){c.upd=0;c.msg="更新する商品が見つかりません";render();return}if(!(c.n||"").trim()){c.msg="商品名を入力してください";render();return}
  const n=c.n.trim(),m=(c.mk||"").trim(),r=(c.sr||"").trim();i.n=n;i.mk=m;i.sr=r;if(i.g)items.filter(x=>x.g===i.g&&x!==i).forEach(x=>{x.n=n;x.mk=m;x.sr=r});save();jq=jqNew();hlIds=[i.id];xo[i.id]=true;if(cat!=="すべて"&&(i.a||"未設定")!==cat)cat="すべて";q="";qin.value="";tab(0);jumpHl()}
 function jqReg(){const c=jq;if(!c.jan||!c.n.trim()){c.msg="商品名を入力してください";render();return}clearForm();fN.value=c.n.trim();fMk.value=(c.mk||"").trim();fJan.value=c.jan;fSr.value=(c.sr||"").trim();const pk=jqPk===c.jan;if(pk){pickReg=true;if(cat!=="すべて"&&cat!=="未設定")fA.value=cat}ft.textContent=pk?"商品を追加(JAN検索の結果。区分などを選んでください。登録するとそのままピックリストに入ります)":"商品を追加(JAN検索の結果。区分などを選んでください)";openForm()}
+function jqTg(){const j=jq.jan;if(!j)return;pTgJ=j;jqPk="";jq=jqNew();pmT="未登録: "+j+"。値札を撮ってください";pTgGo();tab(2)}
 function jqPick(c){if(scanning)closeScan();jqPk=c;pmT="";tab(11);jqGo(c)}
 function jqCancel(){const b=!!jqPk;jq=jqNew();jqPk="";if(b)tab(2);else render()}
 function jqH(){const c=jq,lk=(c.src||[]).map(x=>`<a href="${esc(x.u)}" target="_blank" rel="noopener" style="display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.t||x.u)}</a>`).join("");
@@ -449,6 +450,7 @@ function jqH(){const c=jq,lk=(c.src||[]).map(x=>`<a href="${esc(x.u)}" target="_
  <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px"><input id="jqJ" inputmode="numeric" lang="en" autocomplete="off" placeholder="JAN(13桁/8桁)" value="${esc(c.jan)}" oninput="scIn(this,jqGo)" oncompositionend="scIn(this,jqGo)" onkeydown="if(event.key==='Enter'||event.keyCode===13){event.preventDefault();scFlush(this,jqGo,true)}" style="width:100%;min-width:0;box-sizing:border-box;margin:0;font-size:16px;padding:10px"><button class="pri g" style="margin:0;font-size:14px;padding:12px 4px" onclick="openScan('jq')">📷 カメラでスキャン</button></div>
  <div class="row" style="margin-top:6px"><button class="pri" style="width:auto;padding:8px 16px;margin:0" ${c.busy?"disabled":""} onclick="jqGo(document.getElementById('jqJ').value)">${c.busy?"検索中…":"AIで検索"}</button></div>
  ${c.msg?`<div class="loc" style="margin:6px 0;color:${c.it?"#2b8a3e":"var(--sub)"}">${esc(c.msg)}${c.it?" 「"+esc(c.it.n)+"」":""}</div>`:""}
+ ${jqPk&&jqPk===c.jan&&!c.busy&&c.res?`<button class="pri g" style="margin:4px 0;width:100%" onclick="jqTg()">📷 値札を撮って登録する${c.n?"(検索結果を使わない)":"(検索で分からなかった場合)"}</button>`:""}
  ${c.res?`<input placeholder="メーカー名" list="mks" value="${esc(c.mk)}" oninput="jq.mk=this.value" ${st}><input placeholder="商品名(容量を含む)" value="${esc(c.n)}" oninput="jq.n=this.value" ${st}><input placeholder="シリーズ名(例: 伊右衛門)" list="srs" value="${esc(c.sr)}" oninput="jq.sr=this.value" ${st}>${lk?`<div class="loc" style="margin:4px 0 2px">参考にしたページ(正しいか確認してください)</div>${lk}`:""}<div class="row" style="margin-top:8px"><button class="sec" onclick="jqCancel()">やめる</button><button class="sec" ${aiOn()&&!c.busy?"":"disabled"} onclick="jqGo(jq.jan,true)">AIで調べ直す</button><button class="sec" ${aiOn()&&!c.busy?"":"disabled"} onclick="jqGo(jq.jan,true,jq.upd,true)">ウェブ検索なしで調べる</button>${c.upd?`<button class="pri" style="width:auto;padding:8px 16px;margin:0" onclick="jqUpd()">商品カードを更新</button>`:`<button class="pri" style="width:auto;padding:8px 16px;margin:0" onclick="jqReg()">商品として登録</button>`}</div>`:""}</div>${aiPanel()}`}
 function tgReg(id){const t=tgs.find(x=>x.id===id);if(!t)return;clearForm();fN.value=t.n;fMk.value=t.mk||"";fJan.value=t.jan;formPh=t.img||"";pickReg=true;formPd=!!t.pd;ft.textContent="商品を追加(値札の写真は商品カードに保存されます。登録するとそのままピックリストに入ります)";openForm()}
 function tgPd(id){const t=tgs.find(x=>x.id===id);if(!t)return;t.pd=!t.pd;tgSave();render()}
